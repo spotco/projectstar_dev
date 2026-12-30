@@ -392,12 +392,17 @@ button:focus-visible {
 }
 
 .anim-iterate-host {
-  /* Letter/word units are flex/flow children of the text layer. */
+  /* Letter/word units flow inline inside .anim-iterate-flow. */
+}
+
+.anim-iterate-flow {
+  width: 100%;
+  display: block;
 }
 
 .anim-iterate-unit {
-  display: inline-block;
-  white-space: pre;
+  display: inline;
+  white-space: pre-wrap;
   transform-origin: center center;
 }
 
@@ -411,13 +416,37 @@ button:focus-visible {
   overflow: visible;
 }
 
-.layer-line-svg {
+.layer-line-svg,
+.layer-autoshape-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
+}
+
+.layer-callout-svg {
+  z-index: -1;
+}
+
+.layer-text {
+  isolation: isolate;
+}
+
+.layer-text > .layer-text-content,
+.layer-text > .anim-iterate-flow {
+  position: relative;
+  z-index: 1;
+}
+
+.layer-text-content {
+  width: 100%;
+}
+
+.layer-text-p {
+  margin: 0;
+  padding: 0;
 }
 
 
@@ -766,36 +795,6 @@ button:focus-visible {
 .debug .hotspot.hotspot-awaiting-reveal {
   outline-color: rgba(232, 199, 95, 0.25);
   background: rgba(232, 199, 95, 0.05);
-}
-
-/* ——— Title screen redesign (slide-002 only) ———
-   Landscape-only PNG carries centered title/subtitle/CTA (Impact-like + Broadway
-   yellow start link). Hide live WordArt + start text to avoid double-draw.
-   Hotspot is repositioned to the painted CTA center (not original PPT offset). */
-.stage[data-screen-id="slide-002"] .wordart-layer,
-.stage[data-screen-id="slide-002"] .wordart-deflate,
-.stage[data-screen-id="slide-002"] .layer[data-shape-id="2052"],
-.stage[data-screen-id="slide-002"] .layer[data-shape-id="2056"] {
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
-/* Center start hotspot over painted CTA plaque (720x540: x205-515, y365-410). */
-.stage[data-screen-id="slide-002"] .hotspot[data-shape-id="2056"] {
-  left: 28.472% !important;
-  top: 67.593% !important;
-  width: 43.056% !important;
-  height: 8.333% !important;
-  transform: none;
-  border-radius: 8px;
-  animation: title-cta-pulse 2.4s ease-in-out infinite;
-}
-
-.stage[data-screen-id="slide-002"] .hotspot[data-shape-id="2056"]:hover,
-.stage[data-screen-id="slide-002"] .hotspot[data-shape-id="2056"]:focus-visible {
-  outline: 2px solid rgba(255, 220, 80, 0.85);
-  outline-offset: 2px;
-  background: rgba(255, 220, 80, 0.08);
 }
 
 @keyframes title-cta-pulse {

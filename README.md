@@ -12,7 +12,9 @@ never used. The binary `.ppt` is the oracle for every decision — see
 
 ## Play it
 
-The game is a static site in `docs/`. Serve it locally:
+Play online via GitHub Pages: **https://spotco.github.io/projectstar_dev/**
+
+The game is a static site in `docs/`. To serve it locally:
 
 ```bash
 python tools/serve_docs.py --port 8766 --directory docs

@@ -2,12 +2,12 @@
   "format": "projectstar-runtime-traversal-v2",
   "summary": {
     "screens": 358,
-    "hotspotEdges": 210,
+    "hotspotEdges": 208,
     "sequentialEdges": 238,
     "manualAdvanceEdges": 0,
     "fallbackStageClickEdges": 121,
     "autoAdvanceEdges": 117,
-    "combinedEdges": 448,
+    "combinedEdges": 446,
     "startScreen": "slide-001",
     "reachableFromStartCombined": 358,
     "unreachableCount": 0,
@@ -2056,33 +2056,6 @@
     {
       "source": "slide-083",
       "sourceSlide": 83,
-      "hotspotId": "s083-a965106",
-      "shapeId": 98308,
-      "target": "slide-084",
-      "targetSlide": 84,
-      "bounds": {
-        "raw": [
-          3744,
-          0,
-          1152,
-          4128
-        ],
-        "x": 0.0,
-        "y": 0.8666666666666667,
-        "width": 0.2,
-        "height": 0.08888888888888889,
-        "clipped": [
-          0,
-          3744,
-          1152,
-          4128
-        ]
-      },
-      "kind": "hotspot"
-    },
-    {
-      "source": "slide-083",
-      "sourceSlide": 83,
       "hotspotId": "s083-a965381",
       "shapeId": 98309,
       "target": "slide-084",
@@ -2103,33 +2076,6 @@
           3721,
           4484,
           4105
-        ]
-      },
-      "kind": "hotspot"
-    },
-    {
-      "source": "slide-083",
-      "sourceSlide": 83,
-      "hotspotId": "s083-a965658",
-      "shapeId": 98310,
-      "target": "slide-084",
-      "targetSlide": 84,
-      "bounds": {
-        "raw": [
-          1392,
-          672,
-          1776,
-          1776
-        ],
-        "x": 0.11666666666666667,
-        "y": 0.32222222222222224,
-        "width": 0.19166666666666668,
-        "height": 0.08888888888888889,
-        "clipped": [
-          672,
-          1392,
-          1776,
-          1776
         ]
       },
       "kind": "hotspot"

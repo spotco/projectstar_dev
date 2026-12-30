@@ -5,7 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import struct
 from pathlib import Path
+
+try:
+    import olefile
+except ImportError:  # pragma: no cover - optional when running without olefile
+    olefile = None
 
 from advancement_lib import (
     apply_media_residual_policy,
@@ -92,6 +98,12 @@ def build_screens(
     actions_by_slide: dict[int, list[dict[str, object]]] = {}
     for slide, raw_actions in raw_by_slide.items():
         next_slide = slide + 1 if slide < total_slides else None
+        has_non_self_sibling = any(
+            int(a.get("action_code", 0)) == 4
+            and a.get("target_slide") is not None
+            and int(a["target_slide"]) != slide
+            for a in raw_actions
+        )
         # Pass 1: resolve hyperlinks (and media/other) so noops can mirror siblings.
         draft: list[dict[str, object]] = []
         for action in raw_actions:
@@ -114,6 +126,7 @@ def build_screens(
                     sole_hyperlink_on_slide=binary_hl_count.get(slide, 0) == 1,
                     next_slide=next_slide,
                     combat_all_self_promote=slide in combat_all_self,
+                    has_non_self_sibling=has_non_self_sibling,
                 )
                 target_slide = resolve.get("targetSlide")
 
@@ -475,10 +488,216 @@ def build_audio_cues(
     return cues + unresolved
 
 
+def _decode_imso_array(buf: bytes, coff: int, val: int) -> tuple[bytes, int]:
+    if val == 0:
+        return b"", coff
+    if coff + 6 <= len(buf):
+        ne, _na, cb = struct.unpack_from("<HHH", buf, coff)
+        elem_sz = 4 if cb == 0xFFF0 else (cb if cb < 0x8000 else 4)
+        if val == ne * elem_sz and coff + 6 + val <= len(buf):
+            return buf[coff : coff + 6 + val], coff + 6 + val
+        if val == 6 + ne * elem_sz:
+            return buf[coff : coff + val], coff + val
+    return buf[coff : coff + val], coff + val
+
+
+def _officeart_bgr_to_hex(raw: int | None, opacity: int = 65536) -> str | None:
+    if raw is None:
+        return None
+    # Scheme/palette color references have high byte 0x08 (0x08000000..0x08000007).
+    # For this deck's default white-bg/black-fg scheme: 0=white, 1=black.
+    if (raw & 0xFF000000) == 0x08000000:
+        idx = raw & 0xFF
+        rgb_map = {0: (255, 255, 255), 1: (0, 0, 0)}
+        if idx not in rgb_map:
+            return None
+        r, g, b = rgb_map[idx]
+    elif (raw & 0xFF000000) != 0:
+        return None
+    else:
+        r = raw & 0xFF
+        g = (raw >> 8) & 0xFF
+        b = (raw >> 16) & 0xFF
+    alpha = max(0, min(255, round((opacity / 65536.0) * 255)))
+    return f"#{r:02x}{g:02x}{b:02x}{alpha:02x}"
+
+
+def extract_binary_shape_extras(
+    ppt_path: Path,
+) -> tuple[dict[int, dict[str, object]], dict[int, str], dict[int, dict[str, int]]]:
+    """Extract binary OfficeArt freeforms, WordArt strokes, and callout adjustValues."""
+    if olefile is None or not ppt_path.exists():
+        return {}, {}, {}
+    with olefile.OleFileIO(ppt_path) as ole:
+        data = ole.openstream("PowerPoint Document").read()
+
+    freeforms: dict[int, dict[str, object]] = {}
+    wordart_strokes: dict[int, str] = {}
+    callout_adjs: dict[int, dict[str, int]] = {}
+
+    def walk(buf: bytes, start: int, end: int) -> None:
+        pos = start
+        while pos + 8 <= end:
+            vi, rt, rl = struct.unpack_from("<HHI", buf, pos)
+            bs, be = pos + 8, min(pos + 8 + rl, end)
+            if rt == 0xF004:
+                spid = None
+                opts: dict[int, object] = {}
+                cpos = bs
+                while cpos + 8 <= be:
+                    cvi, crt, crl = struct.unpack_from("<HHI", buf, cpos)
+                    cb = buf[cpos + 8 : cpos + 8 + crl]
+                    if crt == 0xF00A and len(cb) >= 8:
+                        spid, _flags = struct.unpack_from("<II", cb, 0)
+                    elif crt in (0xF00B, 0xF122):
+                        nprops = cvi >> 4
+                        coff = nprops * 6
+                        for i in range(nprops):
+                            if i * 6 + 6 > len(cb):
+                                break
+                            pf, val = struct.unpack_from("<HI", cb, i * 6)
+                            pid = pf & 0x3FFF
+                            if pf & 0x8000:
+                                cdata, coff = _decode_imso_array(cb, coff, val)
+                                opts[pid] = cdata
+                            else:
+                                opts[pid] = val
+                    cpos += 8 + crl
+                if spid is not None:
+                    # WordArt lineColor: OfficeArt defaults to black (#000000) when fLine
+                    # is enabled (0x080008) without an explicit 0x01C0 property.
+                    if 192 in opts:
+                        lbool = int(opts.get(511, 0)) if isinstance(opts.get(511), int) else 0
+                        f_line = bool(lbool & 0x08) if (lbool & 0x080000) else True
+                        if f_line:
+                            if 448 in opts and isinstance(opts[448], int):
+                                lhex = _officeart_bgr_to_hex(int(opts[448]))
+                            else:
+                                lhex = "#000000ff"
+                            if lhex:
+                                wordart_strokes[spid] = lhex
+                    # Callout adjustValues (0x0147..0x014C = signed 32-bit coords in 21600 space)
+                    adjs: dict[str, int] = {}
+                    for idx, pid in enumerate((327, 328, 329, 330, 331, 332), start=1):
+                        if pid in opts and isinstance(opts[pid], int):
+                            adjs[f"adj{idx}"] = struct.unpack("<i", struct.pack("<I", int(opts[pid])))[0]
+                    if adjs:
+                        callout_adjs[spid] = adjs
+                    # Freeform custom geometry (pVertices 0x0145)
+                    if 325 in opts and isinstance(opts[325], bytes) and len(opts[325]) >= 6:
+                        vraw = opts[325]
+                        ne, _na, cb_elem = struct.unpack_from("<HHH", vraw, 0)
+                        pts: list[tuple[int, int]] = []
+                        if cb_elem in (0xFFF0, 4):
+                            for i in range(ne):
+                                if 6 + i * 4 + 4 <= len(vraw):
+                                    pts.append(struct.unpack_from("<hh", vraw, 6 + i * 4))
+                        elif cb_elem == 8:
+                            for i in range(ne):
+                                if 6 + i * 8 + 8 <= len(vraw):
+                                    pts.append(struct.unpack_from("<ii", vraw, 6 + i * 8))
+                        segs: list[int] = []
+                        if 326 in opts and isinstance(opts[326], bytes) and len(opts[326]) >= 6:
+                            sraw = opts[326]
+                            sne, _sna, _scb = struct.unpack_from("<HHH", sraw, 0)
+                            for i in range(sne):
+                                if 6 + i * 2 + 2 <= len(sraw):
+                                    segs.append(struct.unpack_from("<H", sraw, 6 + i * 2)[0])
+                        else:
+                            segs = [0x4000] + [0x0001] * max(len(pts) - 1, 0) + [0x8000]
+                        cmds: list[str] = []
+                        pi = 0
+                        for seg in segs:
+                            sg_type = (seg >> 13) & 0x7
+                            count = seg & 0x1FFF
+                            if seg == 0x4000:
+                                if pi < len(pts):
+                                    cmds.append(f"M {pts[pi][0]} {pts[pi][1]}")
+                                    pi += 1
+                            elif seg == 0x6001 or sg_type == 3:
+                                cmds.append("Z")
+                            elif seg == 0x8000 or sg_type == 4:
+                                # End of subpath; continue for multi-stroke scribbles (e.g. "Yah")
+                                continue
+                            elif sg_type == 0:
+                                for _ in range(max(count, 1)):
+                                    if pi < len(pts):
+                                        cmds.append(f"L {pts[pi][0]} {pts[pi][1]}")
+                                        pi += 1
+                            elif sg_type == 1:
+                                for _ in range(max(count, 1)):
+                                    if pi + 2 < len(pts):
+                                        p1, p2, p3 = pts[pi], pts[pi + 1], pts[pi + 2]
+                                        cmds.append(f"C {p1[0]} {p1[1]} {p2[0]} {p2[1]} {p3[0]} {p3[1]}")
+                                        pi += 3
+                            elif sg_type == 5:
+                                esc = (seg >> 8) & 0x1F
+                                cnt = seg & 0xFF
+                                if esc == 0x0F and cnt > 0:
+                                    for _ in range(cnt):
+                                        if pi < len(pts):
+                                            cmds.append(f"L {pts[pi][0]} {pts[pi][1]}")
+                                            pi += 1
+                        gl = int(opts.get(320, 0)) if isinstance(opts.get(320), int) else 0
+                        gt = int(opts.get(321, 0)) if isinstance(opts.get(321), int) else 0
+                        gr = int(opts.get(322, 21600)) if isinstance(opts.get(322), int) else 21600
+                        gb = int(opts.get(323, 21600)) if isinstance(opts.get(323), int) else 21600
+                        fbool = int(opts.get(447, 0)) if isinstance(opts.get(447), int) else 0
+                        f_filled = bool(fbool & 0x10) if (fbool & 0x100000) else True
+                        lbool = int(opts.get(511, 0)) if isinstance(opts.get(511), int) else 0
+                        f_line = bool(lbool & 0x08) if (lbool & 0x080000) else True
+                        f_op = int(opts.get(386, 65536)) if isinstance(opts.get(386), int) else 65536
+                        l_op = int(opts.get(449, 65536)) if isinstance(opts.get(449), int) else 65536
+                        fill_hex = _officeart_bgr_to_hex(
+                            int(opts[385]) if isinstance(opts.get(385), int) else None, f_op
+                        ) if f_filled else None
+                        line_hex = _officeart_bgr_to_hex(
+                            int(opts[448]) if isinstance(opts.get(448), int) else None, l_op
+                        ) if f_line else None
+                        if cmds:
+                            freeforms[spid] = {
+                                "viewBox": [gl, gt, max(gr - gl, 1), max(gb - gt, 1)],
+                                "d": " ".join(cmds),
+                                "fFilled": f_filled,
+                                "fLine": f_line,
+                                "fillColor": fill_hex,
+                                "lineColor": line_hex,
+                            }
+            elif (vi & 0xF) == 0xF:
+                walk(buf, bs, be)
+            pos = be
+
+    walk(data, 0, len(data))
+    return freeforms, wordart_strokes, callout_adjs
+
+
+def _media_stop_after_slides_by_slide(
+    animation_by_slide: dict[int, dict[str, object]] | None,
+) -> dict[int, int]:
+    """Read TL_TPID_MediaStopAfterSlides (variant instance 15) from audio TimeNodes."""
+    result: dict[int, int] = {}
+    if not animation_by_slide:
+        return result
+    for slide, entry in animation_by_slide.items():
+        stack = list(entry.get("rootTimeNodes") or [])
+        while stack:
+            node = stack.pop()
+            parsed = (node.get("timeNode") or {}).get("parsed") or {}
+            if parsed.get("nodeType") == 4:
+                for variant in node.get("variants") or []:
+                    vp = variant.get("parsed") or {}
+                    if variant.get("instance") == 15 and isinstance(vp.get("intValue"), int) and vp["intValue"] > 0:
+                        result[int(slide)] = int(vp["intValue"])
+            stack.extend(node.get("children") or [])
+            stack.extend(node.get("subEffects") or [])
+    return result
+
+
 def build_media_bindings(
     inventory: dict[str, object],
     timing_manifest_path: Path,
     copied_audio: list[dict[str, object]],
+    animation_by_slide: dict[int, dict[str, object]] | None = None,
 ) -> list[dict[str, object]]:
     if not timing_manifest_path.exists():
         return []
@@ -508,6 +727,7 @@ def build_media_bindings(
         for ref in inventory.get("media_references", [])
         if ref.get("slide") is not None and ref.get("shape_id") is not None
     }
+    stop_after_by_slide = _media_stop_after_slides_by_slide(animation_by_slide)
     bindings = []
     for action in inventory.get("interactive_actions", []):
         if int(action.get("action_code", -1)) != 6 or action.get("shape_id") is None:
@@ -535,7 +755,19 @@ def build_media_bindings(
             "startSeconds": 0.0,
             "status": "mapped" if audio_entry else "unresolved_audio_id",
         }
-        binding["cueBehavior"] = legacy_animation_cue_behavior(legacy, "playFrom", 0.0)
+        cue_behavior = legacy_animation_cue_behavior(legacy, "playFrom", 0.0)
+        # Embedded SFX must not silence active BGM or sibling SFX (e.g. train pairs).
+        if media_ref and media_ref.get("kind") == "embedded_sound":
+            cue_behavior["replaceExisting"] = False
+            cue_behavior["isSfx"] = True
+        elif media_ref and media_ref.get("kind") == "linked_file":
+            # Sound Test (slide 358) allows tracks to overlap until Clear/Back per slide note.
+            if slide == 358:
+                cue_behavior["replaceExisting"] = False
+                cue_behavior["stopOnLeaveSlide"] = True
+            elif slide in stop_after_by_slide:
+                cue_behavior["stopAfterSlides"] = stop_after_by_slide[slide]
+        binding["cueBehavior"] = cue_behavior
         if legacy:
             binding["legacyAnimation"] = {
                 "recordOffset": legacy["recordOffset"],
@@ -556,11 +788,16 @@ def build_media_bindings(
 
 
 def copy_layers(
-    layer_manifest_path: Path, output_dir: Path
+    layer_manifest_path: Path,
+    output_dir: Path,
+    ppt_path: Path | None = None,
 ) -> tuple[dict[int, list[dict[str, object]]] | None, dict[int, dict[str, object]], dict[str, object]]:
     if not layer_manifest_path.exists():
         return None, {}, {"status": "missing"}
 
+    freeforms, wordart_strokes, callout_adjs = (
+        extract_binary_shape_extras(ppt_path) if ppt_path else ({}, {}, {})
+    )
     layer_manifest = json.loads(layer_manifest_path.read_text(encoding="utf-8"))
     copied_images = 0
     layers_by_slide: dict[int, list[dict[str, object]]] = {}
@@ -580,6 +817,33 @@ def copy_layers(
         copied_layers = []
         for layer in slide.get("layers", []):
             copied_layer = dict(layer)
+            sid = copied_layer.get("shapeId")
+            if copied_layer.get("shapeType") == "NOT_PRIMITIVE" and sid in freeforms:
+                ff = freeforms[int(sid)]
+                copied_layer["customPath"] = {
+                    "viewBox": ff["viewBox"],
+                    "d": ff["d"],
+                    "fFilled": ff["fFilled"],
+                    "fLine": ff["fLine"],
+                }
+                style = dict(copied_layer.get("style") or {})
+                if ff["fFilled"] and not style.get("fillColor") and ff.get("fillColor"):
+                    style["fillColor"] = ff["fillColor"]
+                if ff["fLine"] and not style.get("lineColor") and ff.get("lineColor"):
+                    style["lineColor"] = ff["lineColor"]
+                if not ff["fFilled"]:
+                    style["fillColor"] = None
+                if not ff["fLine"]:
+                    style["lineColor"] = None
+                copied_layer["style"] = style
+            if copied_layer.get("wordArt") and sid in wordart_strokes:
+                style = dict(copied_layer.get("style") or {})
+                # Binary PPT lineColor (e.g. #000000 on white WordArt Back/Clear/Back) overrides POI #ffffffff echo
+                if style.get("fillColor") == "#ffffffff" and style.get("lineColor") == "#ffffffff":
+                    style["lineColor"] = wordart_strokes[int(sid)]
+                    copied_layer["style"] = style
+            if "CALLOUT" in str(copied_layer.get("shapeType") or "") and sid in callout_adjs:
+                copied_layer["calloutAdjs"] = callout_adjs[int(sid)]
             if copied_layer.get("type") == "image":
                 source_path = Path(str(copied_layer["instancePath"]))
                 target_path = layer_output_root / f"slide-{slide_number:03d}" / source_path.name
@@ -610,7 +874,8 @@ def copy_animation_manifest(animation_manifest_path: Path, output_dir: Path) -> 
         return {"status": "missing"}
     animation_manifest = json.loads(animation_manifest_path.read_text(encoding="utf-8"))
     target = output_dir / "animation-manifest.json"
-    target.write_text(json.dumps(animation_manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    # Compact JSON cuts Pages payload from ~44 MB to ~11.9 MB (~73% smaller).
+    target.write_text(json.dumps(animation_manifest, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     return {
         "status": "available",
         "path": target.relative_to(output_dir).as_posix(),
@@ -648,7 +913,14 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     slide_filter = parse_slide_filter(args.slides)
     screen_status = copy_screens(args.screen_source, args.output, args.screen_dir, slide_filter)
-    layers_by_slide, slide_meta_by_slide, layer_status = copy_layers(args.layers, args.output)
+    source_meta = inventory.get("source")
+    source_name = (
+        source_meta.get("file") or source_meta.get("path")
+        if isinstance(source_meta, dict)
+        else source_meta
+    ) or "ProjectStar Part1 V1.1.ppt"
+    ppt_source = Path(str(source_name))
+    layers_by_slide, slide_meta_by_slide, layer_status = copy_layers(args.layers, args.output, ppt_source)
     animation_status = copy_animation_manifest(args.animations, args.output)
     transitions_by_slide, transition_status = load_transitions(args.timing)
     animation_by_slide: dict[int, dict[str, object]] = {}
@@ -658,7 +930,7 @@ def main() -> None:
             int(slide["slide"]): slide for slide in animation_manifest.get("slides") or []
         }
     copied_audio = copy_audio(args.audio_manifest, args.output)
-    media_bindings = build_media_bindings(inventory, args.timing, copied_audio)
+    media_bindings = build_media_bindings(inventory, args.timing, copied_audio, animation_by_slide)
     media_bindings_by_shape = {
         (int(binding["slide"]), int(binding["shapeId"])): binding for binding in media_bindings
     }
@@ -747,7 +1019,7 @@ def main() -> None:
         "screens": screens,
     }
     output_path = args.output / "game-manifest.json"
-    output_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+    output_path.write_text(json.dumps(manifest, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     print(f"Wrote {output_path} with {len(manifest['screens'])} screens")
 
 

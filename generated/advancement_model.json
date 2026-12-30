@@ -288,7 +288,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               -192,
@@ -308,10 +308,10 @@
             ]
           },
           "mediaBindingId": "slide-003-shape-4113",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -554,7 +554,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               3120,
@@ -574,10 +574,10 @@
             ]
           },
           "mediaBindingId": "slide-009-shape-10247",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -2546,21 +2546,26 @@
           "shapeText": "-Land\r-Continue",
           "bounds": {
             "raw": [
-              3744,
+              3744.0,
               4032,
               5472,
-              4137
+              3940.5
             ],
             "x": 0.7,
             "y": 0.8666666666666667,
             "width": 0.25,
-            "height": 0.09097222222222222,
+            "height": 0.04548611111111111,
             "clipped": [
               4032,
-              3744,
+              3744.0,
               5472,
-              4137
+              3940.5
             ]
+          },
+          "hitBand": {
+            "line": 1,
+            "ofLines": 2,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -2582,21 +2587,26 @@
           "shapeText": "-Land\r-Continue",
           "bounds": {
             "raw": [
-              3744,
+              3940.5,
               4032,
               5472,
-              4137
+              4137.0
             ],
             "x": 0.7,
-            "y": 0.8666666666666667,
+            "y": 0.9121527777777778,
             "width": 0.25,
-            "height": 0.09097222222222222,
+            "height": 0.04548611111111111,
             "clipped": [
               4032,
-              3744,
+              3940.5,
               5472,
-              4137
+              4137.0
             ]
+          },
+          "hitBand": {
+            "line": 2,
+            "ofLines": 2,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -2690,21 +2700,26 @@
           "shapeText": "-Land\r-Continue",
           "bounds": {
             "raw": [
-              3744,
+              3744.0,
               4032,
               5472,
-              4137
+              3940.5
             ],
             "x": 0.7,
             "y": 0.8666666666666667,
             "width": 0.25,
-            "height": 0.09097222222222222,
+            "height": 0.04548611111111111,
             "clipped": [
               4032,
-              3744,
+              3744.0,
               5472,
-              4137
+              3940.5
             ]
+          },
+          "hitBand": {
+            "line": 1,
+            "ofLines": 2,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -2726,21 +2741,26 @@
           "shapeText": "-Land\r-Continue",
           "bounds": {
             "raw": [
-              3744,
+              3940.5,
               4032,
               5472,
-              4137
+              4137.0
             ],
             "x": 0.7,
-            "y": 0.8666666666666667,
+            "y": 0.9121527777777778,
             "width": 0.25,
-            "height": 0.09097222222222222,
+            "height": 0.04548611111111111,
             "clipped": [
               4032,
-              3744,
+              3940.5,
               5472,
-              4137
+              4137.0
             ]
+          },
+          "hitBand": {
+            "line": 2,
+            "ofLines": 2,
+            "policy": "per_run_line_band"
           }
         }
       ],
@@ -3265,7 +3285,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               -192,
@@ -3285,10 +3305,10 @@
             ]
           },
           "mediaBindingId": "slide-050-shape-56325",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -6304,14 +6324,14 @@
           "action": "hyperlink",
           "soundRef": 0,
           "hyperlinkId": 682,
-          "targetSlide": 84,
+          "targetSlide": 83,
           "targetLabel": "Slide 82",
           "flagsHex": "079d0d30",
           "label": "Slide 82",
-          "enabled": true,
-          "clickable": true,
-          "behaviorStatus": "navigation",
-          "resolveMethod": "self_continue_to_next",
+          "enabled": false,
+          "clickable": false,
+          "behaviorStatus": "documented_residual_self",
+          "resolveMethod": "confirmed_self_label_match",
           "originalTargetSlide": 83,
           "binarySelfLink": true,
           "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
@@ -6332,7 +6352,10 @@
               1152,
               4128
             ]
-          }
+          },
+          "residualStatus": "accepted_source_self",
+          "residualKind": "hub_image_self",
+          "resolveRationale": "Binary self-hyperlink on a multi-exit hub (no shape text). Other hotspots navigate. Accepted residual \u2014 left non-clickable."
         },
         {
           "id": "s083-a965381",
@@ -6377,14 +6400,14 @@
           "action": "hyperlink",
           "soundRef": 0,
           "hyperlinkId": 680,
-          "targetSlide": 84,
+          "targetSlide": 83,
           "targetLabel": "Slide 82",
           "flagsHex": "079d0d30",
           "label": "Slide 82",
-          "enabled": true,
-          "clickable": true,
-          "behaviorStatus": "navigation",
-          "resolveMethod": "self_continue_to_next",
+          "enabled": false,
+          "clickable": false,
+          "behaviorStatus": "documented_residual_self",
+          "resolveMethod": "confirmed_self_label_match",
           "originalTargetSlide": 83,
           "binarySelfLink": true,
           "shapeText": "System Quisti Vela IV\r-=Click to Go to=-\r",
@@ -6405,7 +6428,10 @@
               1776,
               1776
             ]
-          }
+          },
+          "residualStatus": "accepted_source_self",
+          "residualKind": "hub_image_self",
+          "resolveRationale": "Binary self-hyperlink on a multi-exit hub (no shape text). Other hotspots navigate. Accepted residual \u2014 left non-clickable."
         }
       ],
       "advancement": {
@@ -6420,9 +6446,30 @@
         "nextSequentialSlide": 84,
         "nextSequentialId": "slide-084",
         "onNextConditionCount": 2,
-        "nonSelfHyperlinkCount": 3,
-        "selfHyperlinkCount": 0,
-        "selfHyperlinks": [],
+        "nonSelfHyperlinkCount": 1,
+        "selfHyperlinkCount": 2,
+        "selfHyperlinks": [
+          {
+            "id": "s083-a965106",
+            "shapeId": 98308,
+            "targetSlide": 83,
+            "label": "Slide 82",
+            "clickable": false,
+            "resolveMethod": "confirmed_self_label_match",
+            "originalTargetSlide": 83,
+            "status": "confirmed_self_label_match"
+          },
+          {
+            "id": "s083-a965658",
+            "shapeId": 98310,
+            "targetSlide": 83,
+            "label": "Slide 82",
+            "clickable": false,
+            "resolveMethod": "confirmed_self_label_match",
+            "originalTargetSlide": 83,
+            "status": "confirmed_self_label_match"
+          }
+        ],
         "mediaActionCount": 0,
         "leavePaths": [
           "non_self_hyperlink"
@@ -6721,9 +6768,10 @@
           "targetLabel": "http://www.obeygiant.com/stickers/bootlegs/images/mr-t-02.gif",
           "flagsHex": "089d0d30",
           "label": "http://www.obeygiant.com/stickers/bootlegs/images/mr-t-02.gif",
-          "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "no_runtime_action",
+          "enabled": true,
+          "clickable": true,
+          "behaviorStatus": "external_url",
+          "externalUrl": "http://www.obeygiant.com/stickers/bootlegs/images/mr-t-02.gif",
           "bounds": {
             "raw": [
               0,
@@ -9506,7 +9554,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1632,
@@ -9526,10 +9574,10 @@
             ]
           },
           "mediaBindingId": "slide-129-shape-151556",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         },
         {
           "id": "s129-a1148603",
@@ -9544,7 +9592,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1680,
@@ -9564,10 +9612,10 @@
             ]
           },
           "mediaBindingId": "slide-129-shape-151557",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -9736,7 +9784,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1680,
@@ -9756,10 +9804,10 @@
             ]
           },
           "mediaBindingId": "slide-132-shape-155661",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -9852,7 +9900,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1824,
@@ -9872,10 +9920,10 @@
             ]
           },
           "mediaBindingId": "slide-134-shape-157707",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -10006,7 +10054,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2160,
@@ -10026,10 +10074,10 @@
             ]
           },
           "mediaBindingId": "slide-137-shape-160773",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -10236,7 +10284,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1632,
@@ -10256,10 +10304,10 @@
             ]
           },
           "mediaBindingId": "slide-142-shape-165900",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         },
         {
           "id": "s142-a1214950",
@@ -10274,7 +10322,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1680,
@@ -10294,10 +10342,10 @@
             ]
           },
           "mediaBindingId": "slide-142-shape-165901",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -11780,21 +11828,26 @@
           "shapeText": "Options\r-Punch him\r-Insult\r",
           "bounds": {
             "raw": [
-              2544,
+              2811.0,
               336,
               1536,
-              3345
+              3078.0
             ],
             "x": 0.058333333333333334,
-            "y": 0.5888888888888889,
+            "y": 0.6506944444444445,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               336,
-              2544,
+              2811.0,
               1536,
-              3345
+              3078.0
             ]
+          },
+          "hitBand": {
+            "line": 2,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -11816,21 +11869,26 @@
           "shapeText": "Options\r-Punch him\r-Insult\r",
           "bounds": {
             "raw": [
-              2544,
+              3078.0,
               336,
               1536,
-              3345
+              3345.0
             ],
             "x": 0.058333333333333334,
-            "y": 0.5888888888888889,
+            "y": 0.7125,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               336,
-              2544,
+              3078.0,
               1536,
-              3345
+              3345.0
             ]
+          },
+          "hitBand": {
+            "line": 3,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         }
       ],
@@ -11927,21 +11985,26 @@
           "shapeText": "Options\r-Punch him\r-Insult Again..?\r",
           "bounds": {
             "raw": [
-              2544,
+              2811.0,
               336,
               1536,
-              3345
+              3078.0
             ],
             "x": 0.058333333333333334,
-            "y": 0.5888888888888889,
+            "y": 0.6506944444444445,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               336,
-              2544,
+              2811.0,
               1536,
-              3345
+              3078.0
             ]
+          },
+          "hitBand": {
+            "line": 2,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -11963,21 +12026,26 @@
           "shapeText": "Options\r-Punch him\r-Insult Again..?\r",
           "bounds": {
             "raw": [
-              2544,
+              3078.0,
               336,
               1536,
-              3345
+              3345.0
             ],
             "x": 0.058333333333333334,
-            "y": 0.5888888888888889,
+            "y": 0.7125,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               336,
-              2544,
+              3078.0,
               1536,
-              3345
+              3345.0
             ]
+          },
+          "hitBand": {
+            "line": 3,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         }
       ],
@@ -12294,7 +12362,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2208,
@@ -12314,10 +12382,10 @@
             ]
           },
           "mediaBindingId": "slide-176-shape-201740",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -12492,21 +12560,26 @@
           "shapeText": "Options\r-Ask Questions\u2026\r-Grab The Gun!!\r",
           "bounds": {
             "raw": [
-              2352,
+              2619.0,
               1152,
               2352,
-              3153
+              2886.0
             ],
             "x": 0.2,
-            "y": 0.5444444444444444,
+            "y": 0.60625,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               1152,
+              2619.0,
               2352,
-              2352,
-              3153
+              2886.0
             ]
+          },
+          "hitBand": {
+            "line": 2,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         },
         {
@@ -12528,21 +12601,26 @@
           "shapeText": "Options\r-Ask Questions\u2026\r-Grab The Gun!!\r",
           "bounds": {
             "raw": [
-              2352,
+              2886.0,
               1152,
               2352,
-              3153
+              3153.0
             ],
             "x": 0.2,
-            "y": 0.5444444444444444,
+            "y": 0.6680555555555555,
             "width": 0.20833333333333334,
-            "height": 0.18541666666666667,
+            "height": 0.06180555555555556,
             "clipped": [
               1152,
+              2886.0,
               2352,
-              2352,
-              3153
+              3153.0
             ]
+          },
+          "hitBand": {
+            "line": 3,
+            "ofLines": 3,
+            "policy": "per_run_line_band"
           }
         }
       ],
@@ -12896,7 +12974,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               -288,
@@ -12916,10 +12994,10 @@
             ]
           },
           "mediaBindingId": "slide-188-shape-216086",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -13810,7 +13888,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1584,
@@ -13830,10 +13908,10 @@
             ]
           },
           "mediaBindingId": "slide-202-shape-230410",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -14040,7 +14118,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1632,
@@ -14060,10 +14138,10 @@
             ]
           },
           "mediaBindingId": "slide-207-shape-235535",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         },
         {
           "id": "s207-a1480925",
@@ -14078,7 +14156,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               1680,
@@ -14098,10 +14176,10 @@
             ]
           },
           "mediaBindingId": "slide-207-shape-235536",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -14156,7 +14234,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2016,
@@ -14176,10 +14254,10 @@
             ]
           },
           "mediaBindingId": "slide-208-shape-236561",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -19600,7 +19678,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               912,
@@ -19620,10 +19698,10 @@
             ]
           },
           "mediaBindingId": "slide-303-shape-357387",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -19678,7 +19756,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2160,
@@ -19698,10 +19776,10 @@
             ]
           },
           "mediaBindingId": "slide-304-shape-358405",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -19908,7 +19986,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2112,
@@ -19928,10 +20006,10 @@
             ]
           },
           "mediaBindingId": "slide-309-shape-363546",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -21649,7 +21727,7 @@
           "label": "media",
           "enabled": false,
           "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "behaviorStatus": "documented_zero_area_media",
           "bounds": {
             "raw": [
               2208,
@@ -21669,10 +21747,10 @@
             ]
           },
           "mediaBindingId": "slide-337-shape-414754",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped",
+          "residualStatus": "accepted_zero_area_media",
+          "residualKind": "zero_area_mapped_media",
+          "resolveRationale": "Media is mapped to a known audio cue but client-anchor bounds clamp to zero width/height. Non-clickable hit target; automatic animation playFrom may still fire from the timing tree."
         }
       ],
       "advancement": {
@@ -23049,8 +23127,8 @@
           "flagsHex": "ff9d0d30",
           "label": "media",
           "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "clickable": true,
+          "behaviorStatus": "clickable_media",
           "bounds": {
             "raw": [
               1392,
@@ -23070,10 +23148,7 @@
             ]
           },
           "mediaBindingId": "slide-358-shape-458768",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped"
         },
         {
           "id": "s358-a2533834",
@@ -23087,8 +23162,8 @@
           "flagsHex": "ff9d0d30",
           "label": "media",
           "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "clickable": true,
+          "behaviorStatus": "clickable_media",
           "bounds": {
             "raw": [
               1632,
@@ -23108,10 +23183,7 @@
             ]
           },
           "mediaBindingId": "slide-358-shape-458769",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped"
         },
         {
           "id": "s358-a2533952",
@@ -23125,8 +23197,8 @@
           "flagsHex": "ff9d0d30",
           "label": "media",
           "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "clickable": true,
+          "behaviorStatus": "clickable_media",
           "bounds": {
             "raw": [
               1872,
@@ -23146,10 +23218,7 @@
             ]
           },
           "mediaBindingId": "slide-358-shape-458770",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped"
         },
         {
           "id": "s358-a2534070",
@@ -23163,8 +23232,8 @@
           "flagsHex": "ff9d0d30",
           "label": "media",
           "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "clickable": true,
+          "behaviorStatus": "clickable_media",
           "bounds": {
             "raw": [
               2112,
@@ -23184,10 +23253,7 @@
             ]
           },
           "mediaBindingId": "slide-358-shape-458771",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped"
         },
         {
           "id": "s358-a2534188",
@@ -23201,8 +23267,8 @@
           "flagsHex": "ff9d0d30",
           "label": "media",
           "enabled": false,
-          "clickable": false,
-          "behaviorStatus": "documented_unresolved_media",
+          "clickable": true,
+          "behaviorStatus": "clickable_media",
           "bounds": {
             "raw": [
               2352,
@@ -23222,10 +23288,7 @@
             ]
           },
           "mediaBindingId": "slide-358-shape-458772",
-          "mediaStatus": "unresolved_audio_id",
-          "residualStatus": "accepted_unresolved_media",
-          "residualKind": "missing_legacy_audio_cue",
-          "resolveRationale": "Media action references a legacy animation cue id that is not present in converted embedded/linked audio (known missing ids 3/4). Left non-clickable; no invented sound mapping."
+          "mediaStatus": "mapped"
         }
       ],
       "advancement": {

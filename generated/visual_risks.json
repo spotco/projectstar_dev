@@ -29,8 +29,8 @@
       "low_contrast_text": 52,
       "media_documented_residual": 21,
       "nearly_empty_png": 18,
-      "self_hyperlink_documented_residual": 11,
-      "self_hyperlink_promoted": 6,
+      "self_hyperlink_documented_residual": 13,
+      "self_hyperlink_promoted": 4,
       "sparse_visual_coverage": 7,
       "tiny_hotspot": 1
     }
@@ -38,12 +38,14 @@
   "selfHyperlinkPostResolve": {
     "policy": "Self-hyperlink risks use docs/game-manifest.json post-resolve targets (promotes + residual policy). Binary ExHyperlink self-labels that were promoted are self_hyperlink_promoted (info), not high defects.",
     "clickableSelfCount": 0,
-    "documentedResidualSelfCount": 11,
-    "promotedSelfCount": 6,
+    "documentedResidualSelfCount": 13,
+    "promotedSelfCount": 4,
     "unclassifiedSelfCount": 0,
-    "promoteAuditResidualSelfCount": 11,
+    "promoteAuditResidualSelfCount": 13,
     "residualMatchesPromoteAudit": true,
     "documentedResidualHotspotIds": [
+      "s083-a965106",
+      "s083-a965658",
       "s122-a1119189",
       "s122-a1120001",
       "s122-a1120886",
@@ -926,7 +928,7 @@
       "high": 0,
       "medium": 0,
       "codes": [
-        "self_hyperlink_promoted"
+        "self_hyperlink_documented_residual"
       ],
       "defectCodes": [],
       "suggestedUrl": "http://127.0.0.1:8765/?debug=1&slide=83",
@@ -3152,7 +3154,7 @@
           "severity": "medium",
           "message": "Screen PNG is nearly empty (few non-black samples)",
           "evidence": {
-            "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-001.png",
+            "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-001.png",
             "nonBlackSampleRatio": 0.0185,
             "bytes": 16053
           }
@@ -3163,7 +3165,7 @@
           "severity": "medium",
           "message": "Screen PNG is nearly empty (few non-black samples)",
           "evidence": {
-            "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-002.png",
+            "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-002.png",
             "nonBlackSampleRatio": 0.0185,
             "bytes": 16053
           }
@@ -3174,7 +3176,7 @@
           "severity": "medium",
           "message": "Screen PNG is nearly empty (few non-black samples)",
           "evidence": {
-            "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-039.png",
+            "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-039.png",
             "nonBlackSampleRatio": 0.0057,
             "bytes": 7647
           }
@@ -3185,7 +3187,7 @@
           "severity": "medium",
           "message": "Screen PNG is nearly empty (few non-black samples)",
           "evidence": {
-            "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-040.png",
+            "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-040.png",
             "nonBlackSampleRatio": 0.0,
             "bytes": 1209
           }
@@ -3196,7 +3198,7 @@
           "severity": "medium",
           "message": "Screen PNG is nearly empty (few non-black samples)",
           "evidence": {
-            "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-088.png",
+            "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-088.png",
             "nonBlackSampleRatio": 0.0,
             "bytes": 1209
           }
@@ -3595,7 +3597,7 @@
           "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
           "evidence": {
             "layerCount": 3,
-            "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-001.png"
+            "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-001.png"
           }
         },
         {
@@ -3605,7 +3607,7 @@
           "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
           "evidence": {
             "layerCount": 7,
-            "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-002.png"
+            "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-002.png"
           }
         },
         {
@@ -3615,7 +3617,7 @@
           "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
           "evidence": {
             "layerCount": 107,
-            "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-005.png"
+            "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-005.png"
           }
         },
         {
@@ -3625,7 +3627,7 @@
           "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
           "evidence": {
             "layerCount": 54,
-            "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-039.png"
+            "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-039.png"
           }
         },
         {
@@ -3635,7 +3637,7 @@
           "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
           "evidence": {
             "layerCount": 1,
-            "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-040.png"
+            "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-040.png"
           }
         }
       ]
@@ -3721,12 +3723,43 @@
       ]
     },
     "self_hyperlink_documented_residual": {
-      "count": 11,
+      "count": 13,
       "severity": "info",
       "slides": [
+        83,
         122
       ],
       "examples": [
+        {
+          "slide": 83,
+          "code": "self_hyperlink_documented_residual",
+          "severity": "info",
+          "message": "Hotspot s083-a965106 is a documented residual self-link (non-clickable)",
+          "evidence": {
+            "hotspotId": "s083-a965106",
+            "shapeId": 98308,
+            "targetSlide": 83,
+            "clickable": false,
+            "resolveMethod": "confirmed_self_label_match",
+            "residualStatus": "accepted_source_self",
+            "behaviorStatus": "documented_residual_self"
+          }
+        },
+        {
+          "slide": 83,
+          "code": "self_hyperlink_documented_residual",
+          "severity": "info",
+          "message": "Hotspot s083-a965658 is a documented residual self-link (non-clickable)",
+          "evidence": {
+            "hotspotId": "s083-a965658",
+            "shapeId": 98310,
+            "targetSlide": 83,
+            "clickable": false,
+            "resolveMethod": "confirmed_self_label_match",
+            "residualStatus": "accepted_source_self",
+            "behaviorStatus": "documented_residual_self"
+          }
+        },
         {
           "slide": 122,
           "code": "self_hyperlink_documented_residual",
@@ -3771,36 +3804,6 @@
             "residualStatus": "accepted_source_self",
             "behaviorStatus": "documented_residual_self"
           }
-        },
-        {
-          "slide": 122,
-          "code": "self_hyperlink_documented_residual",
-          "severity": "info",
-          "message": "Hotspot s122-a1121515 is a documented residual self-link (non-clickable)",
-          "evidence": {
-            "hotspotId": "s122-a1121515",
-            "shapeId": 143416,
-            "targetSlide": 122,
-            "clickable": false,
-            "resolveMethod": "confirmed_self_label_match",
-            "residualStatus": "accepted_source_self",
-            "behaviorStatus": "documented_residual_self"
-          }
-        },
-        {
-          "slide": 122,
-          "code": "self_hyperlink_documented_residual",
-          "severity": "info",
-          "message": "Hotspot s122-a1121657 is a documented residual self-link (non-clickable)",
-          "evidence": {
-            "hotspotId": "s122-a1121657",
-            "shapeId": 143417,
-            "targetSlide": 122,
-            "clickable": false,
-            "resolveMethod": "confirmed_self_label_match",
-            "residualStatus": "accepted_source_self",
-            "behaviorStatus": "documented_residual_self"
-          }
         }
       ]
     },
@@ -3828,7 +3831,7 @@
             "nonEmptyTextLayers": 0,
             "maxLayerArea": 0.0,
             "pngUnderlayPolicy": true,
-            "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-089.png"
+            "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-089.png"
           }
         },
         {
@@ -3842,7 +3845,7 @@
             "nonEmptyTextLayers": 0,
             "maxLayerArea": 0.0269,
             "pngUnderlayPolicy": true,
-            "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-091.png"
+            "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-091.png"
           }
         },
         {
@@ -3856,7 +3859,7 @@
             "nonEmptyTextLayers": 0,
             "maxLayerArea": 0.0,
             "pngUnderlayPolicy": true,
-            "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-093.png"
+            "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-093.png"
           }
         },
         {
@@ -3870,7 +3873,7 @@
             "nonEmptyTextLayers": 0,
             "maxLayerArea": 0.0,
             "pngUnderlayPolicy": true,
-            "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-095.png"
+            "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-095.png"
           }
         },
         {
@@ -3884,48 +3887,21 @@
             "nonEmptyTextLayers": 0,
             "maxLayerArea": 0.0,
             "pngUnderlayPolicy": true,
-            "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-097.png"
+            "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-097.png"
           }
         }
       ]
     },
     "self_hyperlink_promoted": {
-      "count": 6,
+      "count": 4,
       "severity": "info",
       "slides": [
-        83,
         314,
         315,
         316,
         331
       ],
       "examples": [
-        {
-          "slide": 83,
-          "code": "self_hyperlink_promoted",
-          "severity": "info",
-          "message": "Hotspot s083-a965106 was binary-self (or noop) and resolves to slide 84",
-          "evidence": {
-            "hotspotId": "s083-a965106",
-            "shapeId": 98308,
-            "targetSlide": 84,
-            "resolveMethod": "self_continue_to_next",
-            "clickable": true
-          }
-        },
-        {
-          "slide": 83,
-          "code": "self_hyperlink_promoted",
-          "severity": "info",
-          "message": "Hotspot s083-a965658 was binary-self (or noop) and resolves to slide 84",
-          "evidence": {
-            "hotspotId": "s083-a965658",
-            "shapeId": 98310,
-            "targetSlide": 84,
-            "resolveMethod": "self_continue_to_next",
-            "clickable": true
-          }
-        },
         {
           "slide": 314,
           "code": "self_hyperlink_promoted",
@@ -3964,6 +3940,19 @@
             "resolveMethod": "noop_mirror_sibling_hyperlink",
             "clickable": true
           }
+        },
+        {
+          "slide": 331,
+          "code": "self_hyperlink_promoted",
+          "severity": "info",
+          "message": "Hotspot s331-a2271295 was binary-self (or noop) and resolves to slide 325",
+          "evidence": {
+            "hotspotId": "s331-a2271295",
+            "shapeId": 393243,
+            "targetSlide": 325,
+            "resolveMethod": "noop_mirror_sibling_hyperlink",
+            "clickable": true
+          }
         }
       ]
     }
@@ -3975,7 +3964,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-001.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-001.png",
         "nonBlackSampleRatio": 0.0185,
         "bytes": 16053
       }
@@ -3986,7 +3975,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-002.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-002.png",
         "nonBlackSampleRatio": 0.0185,
         "bytes": 16053
       }
@@ -3997,7 +3986,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-039.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-039.png",
         "nonBlackSampleRatio": 0.0057,
         "bytes": 7647
       }
@@ -4008,7 +3997,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-040.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-040.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4019,7 +4008,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-088.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-088.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4030,7 +4019,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-090.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-090.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4041,7 +4030,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-092.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-092.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4052,7 +4041,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-094.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-094.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4063,7 +4052,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-096.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-096.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4074,7 +4063,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-098.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-098.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4085,7 +4074,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-100.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-100.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4096,7 +4085,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-102.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-102.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4107,7 +4096,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-171.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-171.png",
         "nonBlackSampleRatio": 0.01,
         "bytes": 1317
       }
@@ -4118,7 +4107,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-195.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-195.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4129,7 +4118,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-210.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-210.png",
         "nonBlackSampleRatio": 0.002,
         "bytes": 2617
       }
@@ -4140,7 +4129,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-283.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-283.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4151,7 +4140,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-285.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-285.png",
         "nonBlackSampleRatio": 0.0157,
         "bytes": 5340
       }
@@ -4162,7 +4151,7 @@
       "severity": "medium",
       "message": "Screen PNG is nearly empty (few non-black samples)",
       "evidence": {
-        "path": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-307.png",
+        "path": "/home/spotco/dev/projectstar_dev/docs/screens/slide-307.png",
         "nonBlackSampleRatio": 0.0,
         "bytes": 1209
       }
@@ -4821,7 +4810,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 3,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-001.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-001.png"
       }
     },
     {
@@ -4844,7 +4833,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 7,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-002.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-002.png"
       }
     },
     {
@@ -4891,7 +4880,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 107,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-005.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-005.png"
       }
     },
     {
@@ -5202,7 +5191,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 54,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-039.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-039.png"
       }
     },
     {
@@ -5225,7 +5214,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-040.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-040.png"
       }
     },
     {
@@ -5418,28 +5407,32 @@
     },
     {
       "slide": 83,
-      "code": "self_hyperlink_promoted",
+      "code": "self_hyperlink_documented_residual",
       "severity": "info",
-      "message": "Hotspot s083-a965106 was binary-self (or noop) and resolves to slide 84",
+      "message": "Hotspot s083-a965106 is a documented residual self-link (non-clickable)",
       "evidence": {
         "hotspotId": "s083-a965106",
         "shapeId": 98308,
-        "targetSlide": 84,
-        "resolveMethod": "self_continue_to_next",
-        "clickable": true
+        "targetSlide": 83,
+        "clickable": false,
+        "resolveMethod": "confirmed_self_label_match",
+        "residualStatus": "accepted_source_self",
+        "behaviorStatus": "documented_residual_self"
       }
     },
     {
       "slide": 83,
-      "code": "self_hyperlink_promoted",
+      "code": "self_hyperlink_documented_residual",
       "severity": "info",
-      "message": "Hotspot s083-a965658 was binary-self (or noop) and resolves to slide 84",
+      "message": "Hotspot s083-a965658 is a documented residual self-link (non-clickable)",
       "evidence": {
         "hotspotId": "s083-a965658",
         "shapeId": 98310,
-        "targetSlide": 84,
-        "resolveMethod": "self_continue_to_next",
-        "clickable": true
+        "targetSlide": 83,
+        "clickable": false,
+        "resolveMethod": "confirmed_self_label_match",
+        "residualStatus": "accepted_source_self",
+        "behaviorStatus": "documented_residual_self"
       }
     },
     {
@@ -5478,7 +5471,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 5,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-088.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-088.png"
       }
     },
     {
@@ -5492,7 +5485,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-089.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-089.png"
       }
     },
     {
@@ -5515,7 +5508,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-090.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-090.png"
       }
     },
     {
@@ -5525,7 +5518,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-091.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-091.png"
       }
     },
     {
@@ -5539,7 +5532,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0269,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-091.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-091.png"
       }
     },
     {
@@ -5562,7 +5555,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-092.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-092.png"
       }
     },
     {
@@ -5576,7 +5569,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-093.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-093.png"
       }
     },
     {
@@ -5599,7 +5592,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-094.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-094.png"
       }
     },
     {
@@ -5613,7 +5606,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-095.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-095.png"
       }
     },
     {
@@ -5636,7 +5629,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-096.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-096.png"
       }
     },
     {
@@ -5650,7 +5643,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-097.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-097.png"
       }
     },
     {
@@ -5673,7 +5666,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-098.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-098.png"
       }
     },
     {
@@ -5687,7 +5680,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-099.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-099.png"
       }
     },
     {
@@ -5710,7 +5703,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-100.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-100.png"
       }
     },
     {
@@ -5724,7 +5717,7 @@
         "nonEmptyTextLayers": 0,
         "maxLayerArea": 0.0,
         "pngUnderlayPolicy": true,
-        "pngPath": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-101.png"
+        "pngPath": "/home/spotco/dev/projectstar_dev/docs/screens/slide-101.png"
       }
     },
     {
@@ -5747,7 +5740,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-102.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-102.png"
       }
     },
     {
@@ -5798,7 +5791,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 6,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-107.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-107.png"
       }
     },
     {
@@ -6247,7 +6240,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-159.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-159.png"
       }
     },
     {
@@ -6270,7 +6263,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-160.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-160.png"
       }
     },
     {
@@ -6293,7 +6286,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-161.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-161.png"
       }
     },
     {
@@ -6316,7 +6309,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 3,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-171.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-171.png"
       }
     },
     {
@@ -6375,7 +6368,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-195.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-195.png"
       }
     },
     {
@@ -6510,7 +6503,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-210.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-210.png"
       }
     },
     {
@@ -6768,7 +6761,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 17,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-266.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-266.png"
       }
     },
     {
@@ -6791,7 +6784,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 20,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-268.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-268.png"
       }
     },
     {
@@ -6814,7 +6807,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 19,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-270.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-270.png"
       }
     },
     {
@@ -6840,7 +6833,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 21,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-271.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-271.png"
       }
     },
     {
@@ -6878,7 +6871,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 1,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-283.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-283.png"
       }
     },
     {
@@ -6901,7 +6894,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 3,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-285.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-285.png"
       }
     },
     {
@@ -6961,7 +6954,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 3,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-307.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-307.png"
       }
     },
     {
@@ -7008,7 +7001,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 10,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-311.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-311.png"
       }
     },
     {
@@ -7340,7 +7333,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-333.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-333.png"
       }
     },
     {
@@ -7363,7 +7356,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-334.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-334.png"
       }
     },
     {
@@ -7386,7 +7379,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-335.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-335.png"
       }
     },
     {
@@ -7409,7 +7402,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 14,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-337.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-337.png"
       }
     },
     {
@@ -7443,7 +7436,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 11,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-338.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-338.png"
       }
     },
     {
@@ -7466,7 +7459,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 11,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-339.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-339.png"
       }
     },
     {
@@ -7494,7 +7487,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 33,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-340.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-340.png"
       }
     },
     {
@@ -7522,7 +7515,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 29,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-341.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-341.png"
       }
     },
     {
@@ -7546,7 +7539,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 29,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-342.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-342.png"
       }
     },
     {
@@ -7570,7 +7563,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 11,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-343.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-343.png"
       }
     },
     {
@@ -7594,7 +7587,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 9,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-344.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-344.png"
       }
     },
     {
@@ -7617,7 +7610,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 8,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-345.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-345.png"
       }
     },
     {
@@ -7641,7 +7634,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 10,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-346.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-346.png"
       }
     },
     {
@@ -7664,7 +7657,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 9,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-347.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-347.png"
       }
     },
     {
@@ -7687,7 +7680,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 9,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-348.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-348.png"
       }
     },
     {
@@ -7710,7 +7703,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 6,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-349.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-349.png"
       }
     },
     {
@@ -7735,7 +7728,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 6,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-350.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-350.png"
       }
     },
     {
@@ -7758,7 +7751,7 @@
       "message": "Runtime hides the composite PNG when any layers exist; sparse layers may look incomplete",
       "evidence": {
         "layerCount": 2,
-        "png": "/home/hatch/workspace/dev/projectstar_dev/docs/screens/slide-351.png"
+        "png": "/home/spotco/dev/projectstar_dev/docs/screens/slide-351.png"
       }
     },
     {

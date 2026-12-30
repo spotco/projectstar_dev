@@ -30,21 +30,18 @@ def main() -> None:
             "clickable post-resolve self-hyperlinks must be 0; "
             f"found {post.get('clickableSelfCount')}: {post.get('clickableSelfHotspotIds')}"
         )
-    if post.get("documentedResidualSelfCount") != 11:
+    if post.get("documentedResidualSelfCount") != 13:
         fail(
-            "expected 11 documented residual selfs, "
+            "expected 13 documented residual selfs, "
             f"found {post.get('documentedResidualSelfCount')}"
         )
-    if post.get("promoteAuditResidualSelfCount") != 11:
+    if post.get("promoteAuditResidualSelfCount") != 13:
         fail(
-            "promote_audit residualSelfCount should be 11, "
+            "promote_audit residualSelfCount should be 13, "
             f"found {post.get('promoteAuditResidualSelfCount')}"
         )
     if not post.get("residualMatchesPromoteAudit"):
         fail("visual residual self set does not match promote_audit residualSelfHyperlinks")
-
-    if post.get("promotedSelfCount", 0) < 1:
-        fail("expected at least one self_hyperlink_promoted info row (provenance)")
 
     # No legacy high self_hyperlink code without classification suffix.
     legacy = [

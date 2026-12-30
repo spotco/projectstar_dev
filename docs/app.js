@@ -48,6 +48,10 @@ const state = {
   muted: false,
   audioUnlocked: false,
   audioElements: new Map(),
+  audioByEmbeddedId: new Map(),
+  bgmActiveSource: null,
+  bgmSpanRemaining: null,
+  stopAudioOnLeaveSlide: false,
   mediaBindings: new Map(),
   pendingAudioCommands: [],
   animations: null,
@@ -1068,6 +1072,7 @@ function unlockAudio() {
 function prepareAudio() {
   const audioEntries = state.manifest.audio || [];
   let preparedCount = 0;
+  state.audioByEmbeddedId.clear();
   for (const entry of audioEntries) {
     if (!entry.outputs || entry.outputs.length === 0) {
       runtimeLog("audio:skip-entry", { source: entry.source, reason: "no outputs" }, "warn");
@@ -1079,8 +1084,13 @@ function prepareAudio() {
       entry.outputs.find((output) => output.type === "opus") ||
       entry.outputs[0];
     const element = new Audio(assetUrl(preferred.path));
-    element.preload = "auto";
+    // Preload small embedded SFX eagerly; keep multi-MB linked BGM on "none"
+    // until played so initial page load is fast and produces zero aborted requests.
+    element.preload = entry.embeddedSoundId != null ? "auto" : "none";
     state.audioElements.set(entry.source, element);
+    if (entry.embeddedSoundId != null) {
+      state.audioByEmbeddedId.set(Number(entry.embeddedSoundId), entry.source);
+    }
     preparedCount += 1;
   }
   runtimeLog("audio:prepared", { manifestEntries: audioEntries.length, preparedCount });
@@ -1088,6 +1098,9 @@ function prepareAudio() {
 
 function stopAudio() {
   runtimeLog("audio:stop-all", { count: state.audioElements.size });
+  state.bgmActiveSource = null;
+  state.bgmSpanRemaining = null;
+  state.stopAudioOnLeaveSlide = false;
   for (const element of state.audioElements.values()) {
     element.pause();
     element.currentTime = 0;
@@ -1102,6 +1115,34 @@ function stopAudioExcept(sourceToKeep = null) {
     }
     element.pause();
     element.currentTime = 0;
+  }
+}
+
+function handleAudioOnSlideChange(fromScreen, toScreen) {
+  if (!fromScreen || !toScreen || fromScreen.slide === toScreen.slide) {
+    return;
+  }
+  if (state.stopAudioOnLeaveSlide) {
+    runtimeLog("audio:stop-on-leave-slide", { from: fromScreen.slide, to: toScreen.slide });
+    stopAudio();
+    return;
+  }
+  if (state.bgmSpanRemaining !== null && state.bgmActiveSource) {
+    state.bgmSpanRemaining -= 1;
+    if (state.bgmSpanRemaining <= 0) {
+      const el = state.audioElements.get(state.bgmActiveSource);
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+      }
+      runtimeLog("audio:bgm-span-ended", {
+        source: state.bgmActiveSource,
+        from: fromScreen.slide,
+        to: toScreen.slide,
+      });
+      state.bgmActiveSource = null;
+      state.bgmSpanRemaining = null;
+    }
   }
 }
 
@@ -1124,21 +1165,47 @@ function playAudioSource(source, startSeconds = 0, behavior = {}) {
   if (behavior.stop) {
     runtimeLog("audio:command-stop", { source, startSeconds, behavior });
     stopAudioExcept(null);
+    state.bgmActiveSource = null;
+    state.bgmSpanRemaining = null;
+    state.stopAudioOnLeaveSlide = false;
     return;
   }
-  if (behavior.replaceExisting !== false) {
+  const isSfx = Boolean(behavior.isSfx);
+  if (!isSfx && behavior.replaceExisting !== false) {
     stopAudioExcept(source);
   }
-  element.loop = Boolean(behavior.loop);
-  element.pause();
-  element.currentTime = Math.max(startSeconds, 0);
+  if (!isSfx) {
+    if (behavior.stopOnLeaveSlide) {
+      state.stopAudioOnLeaveSlide = true;
+    } else {
+      state.stopAudioOnLeaveSlide = false;
+      state.bgmActiveSource = source;
+      state.bgmSpanRemaining =
+        Number.isFinite(behavior.stopAfterSlides) && behavior.stopAfterSlides > 0
+          ? Number(behavior.stopAfterSlides)
+          : null;
+    }
+  }
+  // Allow overlapping rapid SFX (e.g. 5x explode.wav on battle slides) via cloned element.
+  let targetEl = element;
+  if (isSfx && !element.paused && !element.ended) {
+    targetEl = element.cloneNode(true);
+    targetEl.muted = state.muted;
+  }
+  targetEl.loop = Boolean(behavior.loop);
+  targetEl.pause();
+  try {
+    targetEl.currentTime = Math.max(startSeconds, 0);
+  } catch (_err) {
+    // Metadata may still be loading for deferred BGM; startSeconds=0 is default.
+  }
   runtimeLog("audio:play", {
     source,
     startSeconds: Math.max(startSeconds, 0),
-    loop: element.loop,
+    loop: targetEl.loop,
     behavior,
   });
-  element.play().catch(() => {
+  targetEl.play().catch(() => {
     runtimeLog("audio:play-rejected", { source, startSeconds, behavior }, "warn");
     // Browser autoplay policy can still reject in edge cases. Keep gameplay
     // running; the user can click again to unlock/resume audio.
@@ -1290,7 +1357,9 @@ function navigateTo(id, interaction = null) {
       to: { id: next.id, slide: next.slide },
     });
   }
+  const previous = state.current;
   state.current = next;
+  handleAudioOnSlideChange(previous, next);
   renderScreen(next);
   return true;
 }
@@ -1412,6 +1481,28 @@ function renderHotspots(screen) {
     button.style.top = `${bounds.y * 100}%`;
     button.style.width = `${bounds.width * 100}%`;
     button.style.height = `${bounds.height * 100}%`;
+    // Per-run multi-choice hit bands (s42/s43/s166/s168/s180): snap vertical
+    // hit box directly to the rendered paragraph DOM rect so clicking the
+    // visual center of any option line always hits that exact option.
+    if (hotspot.hitBand && Number.isFinite(hotspot.hitBand.line)) {
+      const layerEl = state.currentLayerElements.get(String(hotspot.shapeId));
+      const stageRect = stage.getBoundingClientRect();
+      if (layerEl && stageRect.width > 0 && stageRect.height > 0) {
+        const paras = Array.from(layerEl.querySelectorAll(".layer-text-p")).filter(
+          (p) => (p.textContent || "").trim().length > 0,
+        );
+        const targetPara = paras[hotspot.hitBand.line - 1];
+        if (targetPara) {
+          const pRect = targetPara.getBoundingClientRect();
+          if (pRect.height > 0) {
+            const topPct = ((pRect.top - stageRect.top) / stageRect.height) * 100;
+            const heightPct = (pRect.height / stageRect.height) * 100;
+            button.style.top = `${topPct}%`;
+            button.style.height = `${heightPct}%`;
+          }
+        }
+      }
+    }
     button.dataset.action = hotspot.action;
     if (hotspot.shapeId !== undefined && hotspot.shapeId !== null) {
       button.dataset.shapeId = String(hotspot.shapeId);
@@ -1500,24 +1591,45 @@ function renderHotspots(screen) {
 
 function positionLayerElement(element, layer) {
   const bounds = layer.bounds;
+  let bx = Number(bounds.x) || 0;
+  let by = Number(bounds.y) || 0;
+  let bw = Number(bounds.width) || 0;
+  let bh = Number(bounds.height) || 0;
+  // MS-ODRAW / POI HSLF fRot90 rule: when a shape's rotation falls in
+  // [45°, 135°) or [225°, 315°), the binary ClientAnchor stores the
+  // 90°-swapped bounding box around the same center (cx, cy). Unswap width &
+  // height in 720×540 point space before CSS rotate() so rotated missiles,
+  // angled ships, and shop triangles keep their true aspect ratio.
+  const rot = Number((layer.transform && layer.transform.rotation) || 0);
+  const normRot = ((rot % 180) + 180) % 180;
+  if (normRot >= 45 && normRot < 135 && layer.shapeType !== "LINE" && bw > 0 && bh > 0) {
+    const cxPt = (bx + bw / 2) * 720;
+    const cyPt = (by + bh / 2) * 540;
+    const unrotWPt = bh * 540;
+    const unrotHPt = bw * 720;
+    bx = (cxPt - unrotWPt / 2) / 720;
+    by = (cyPt - unrotHPt / 2) / 540;
+    bw = unrotWPt / 720;
+    bh = unrotHPt / 540;
+  }
   element.className = `layer layer-${layer.type}`;
-  element.style.left = `${bounds.x * 100}%`;
-  element.style.top = `${bounds.y * 100}%`;
-  element.style.width = `${bounds.width * 100}%`;
-  element.style.height = `${bounds.height * 100}%`;
+  element.style.left = `${bx * 100}%`;
+  element.style.top = `${by * 100}%`;
+  element.style.width = `${bw * 100}%`;
+  element.style.height = `${bh * 100}%`;
   element.style.zIndex = String(layer.zOrder ?? 0);
   element.dataset.layerId = layer.id;
   element.dataset.shapeId = String(layer.shapeId);
   element.dataset.animated = String(Boolean(layer.animated));
   // Current metrics (mutated by set/animate) and base layout metrics (#ppt_* formulas).
-  element.dataset.pptX = String(bounds.x);
-  element.dataset.pptY = String(bounds.y);
-  element.dataset.pptW = String(bounds.width);
-  element.dataset.pptH = String(bounds.height);
-  element.dataset.basePptX = String(bounds.x);
-  element.dataset.basePptY = String(bounds.y);
-  element.dataset.basePptW = String(bounds.width);
-  element.dataset.basePptH = String(bounds.height);
+  element.dataset.pptX = String(bx);
+  element.dataset.pptY = String(by);
+  element.dataset.pptW = String(bw);
+  element.dataset.pptH = String(bh);
+  element.dataset.basePptX = String(bx);
+  element.dataset.basePptY = String(by);
+  element.dataset.basePptW = String(bw);
+  element.dataset.basePptH = String(bh);
   applyLayerTransform(element, layer);
   applyLayerVisualStyle(element, layer);
 }
@@ -1555,6 +1667,11 @@ const AUTOSHAPE_CLIP_PATHS = {
   HEXAGON: "polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)",
   PLUS: "polygon(35% 0%, 65% 0%, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%)",
   CROSS: "polygon(35% 0%, 65% 0%, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%)",
+  CHEVRON: "polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%, 25% 50%)",
+  HOME_PLATE: "polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%)",
+  FLOW_CHART_INPUT_OUTPUT: "polygon(20% 0%, 100% 0%, 80% 100%, 0% 100%)",
+  LIGHTNING_BOLT:
+    "polygon(39% 0%, 79% 0%, 54% 38%, 74% 38%, 45% 67%, 63% 67%, 22% 100%, 39% 68%, 21% 68%, 40% 41%, 20% 41%)",
 };
 
 function autoShapeClipPath(shapeType) {
@@ -1565,40 +1682,272 @@ function autoShapeClipPath(shapeType) {
   return AUTOSHAPE_CLIP_PATHS[key] || null;
 }
 
+function polygonPointsFromClipPath(clip) {
+  if (!clip || !clip.startsWith("polygon(")) {
+    return null;
+  }
+  const inner = clip.slice("polygon(".length, -1);
+  return inner
+    .split(",")
+    .map((pair) => pair.trim().replace(/%/g, "").replace(/\s+/g, ","))
+    .join(" ");
+}
+
+function mountVectorAutoShapeSvg(element, layer) {
+  const style = layer.style || {};
+  const fill = style.fillColor ? cssColorFromPpt(style.fillColor) : "none";
+  const hasStroke = Boolean(style.lineColor && Number(style.lineWidth || 0) > 0);
+  const stroke = hasStroke ? cssColorFromPpt(style.lineColor) : "none";
+  const strokeWidth = hasStroke ? Math.max(Number(style.lineWidth || 0.75) * 1.25, 1) : 0;
+
+  // Binary MS-ODRAW custom freeform path (NOT_PRIMITIVE: Slide 2 "Yah", train/taxi doors, etc.)
+  if (layer.customPath && layer.customPath.d) {
+    const vb = layer.customPath.viewBox || [0, 0, 21600, 21600];
+    element.style.backgroundColor = "transparent";
+    element.style.border = "none";
+    element.style.overflow = "visible";
+    if (!layer.customPath.fFilled && !layer.customPath.fLine) {
+      return true;
+    }
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "layer-autoshape-svg");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", layer.customPath.d);
+    path.setAttribute("fill", layer.customPath.fFilled ? fill : "none");
+    path.setAttribute("stroke", layer.customPath.fLine ? stroke : "none");
+    if (layer.customPath.fLine && strokeWidth > 0) {
+      path.setAttribute("stroke-width", String(strokeWidth));
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+    }
+    svg.append(path);
+    element.append(svg);
+    return true;
+  }
+
+  // Callouts with binary adjustValues (WEDGE_*_CALLOUT speech tails & BORDER_CALLOUT_* leader lines)
+  const shapeType = String(layer.shapeType || "").toUpperCase();
+  if (layer.calloutAdjs && shapeType.includes("CALLOUT")) {
+    const adjs = layer.calloutAdjs;
+    const isBorderCallout = shapeType.startsWith("BORDER_CALLOUT");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 21600 21600");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "layer-autoshape-svg layer-callout-svg");
+    if (isBorderCallout) {
+      // Angled leader line from callout box edge to target point (adj1, adj2).
+      const x1 = Number.isFinite(adjs.adj1) ? adjs.adj1 : 0;
+      const y1 = Number.isFinite(adjs.adj2) ? adjs.adj2 : 10800;
+      const x2 = Number.isFinite(adjs.adj3) ? adjs.adj3 : x1;
+      const y2 = Number.isFinite(adjs.adj4) ? adjs.adj4 : 10800;
+      const x3 = Number.isFinite(adjs.adj5) ? adjs.adj5 : x1 < 0 ? 0 : 21600;
+      const y3 = Number.isFinite(adjs.adj6) ? adjs.adj6 : 10800;
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      poly.setAttribute("points", `${x1},${y1} ${x2},${y2} ${x3},${y3}`);
+      poly.setAttribute("fill", "none");
+      poly.setAttribute("stroke", stroke !== "none" ? stroke : "#ffffff");
+      poly.setAttribute("stroke-width", String(Math.max(strokeWidth, 1.25)));
+      poly.setAttribute("vector-effect", "non-scaling-stroke");
+      svg.append(poly);
+      element.style.overflow = "visible";
+      element.append(svg);
+      return false;
+    }
+    // WEDGE_RECT_CALLOUT, WEDGE_ROUND_RECT_CALLOUT, WEDGE_ELLIPSE_CALLOUT:
+    // Draw bubble body + triangular pointer wedge toward (adj1, adj2).
+    const tx = Number.isFinite(adjs.adj1) ? adjs.adj1 : -3000;
+    const ty = Number.isFinite(adjs.adj2) ? adjs.adj2 : 24000;
+    // Choose attachment edge nearest to tip (tx, ty) in 21600x21600 coords.
+    const cx = 10800;
+    const cy = 10800;
+    const dx = tx - cx;
+    const dy = ty - cy;
+    let b1 = [7200, 21600];
+    let b2 = [14400, 21600];
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        // Left edge
+        const midY = Math.max(4200, Math.min(17400, ty));
+        b1 = [0, Math.max(2400, midY - 2600)];
+        b2 = [0, Math.min(19200, midY + 2600)];
+      } else {
+        // Right edge
+        const midY = Math.max(4200, Math.min(17400, ty));
+        b1 = [21600, Math.max(2400, midY - 2600)];
+        b2 = [21600, Math.min(19200, midY + 2600)];
+      }
+    } else if (dy < 0) {
+      // Top edge
+      const midX = Math.max(4200, Math.min(17400, tx));
+      b1 = [Math.max(2400, midX - 2800), 0];
+      b2 = [Math.min(19200, midX + 2800), 0];
+    } else {
+      // Bottom edge
+      const midX = Math.max(4200, Math.min(17400, tx));
+      b1 = [Math.max(2400, midX - 2800), 21600];
+      b2 = [Math.min(19200, midX + 2800), 21600];
+    }
+    const wedge = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    wedge.setAttribute("points", `${b1[0]},${b1[1]} ${tx},${ty} ${b2[0]},${b2[1]}`);
+    wedge.setAttribute("fill", fill);
+    wedge.setAttribute("stroke", stroke);
+    if (hasStroke) {
+      wedge.setAttribute("stroke-width", String(strokeWidth));
+      wedge.setAttribute("stroke-linejoin", "miter");
+      wedge.setAttribute("vector-effect", "non-scaling-stroke");
+    }
+    let body = null;
+    if (shapeType === "WEDGE_ELLIPSE_CALLOUT") {
+      body = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      body.setAttribute("cx", "10800");
+      body.setAttribute("cy", "10800");
+      body.setAttribute("rx", "10650");
+      body.setAttribute("ry", "10650");
+    } else {
+      body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      body.setAttribute("x", "0");
+      body.setAttribute("y", "0");
+      body.setAttribute("width", "21600");
+      body.setAttribute("height", "21600");
+      if (shapeType === "WEDGE_ROUND_RECT_CALLOUT") {
+        body.setAttribute("rx", "3200");
+        body.setAttribute("ry", "3200");
+      }
+    }
+    body.setAttribute("fill", fill);
+    body.setAttribute("stroke", stroke);
+    if (hasStroke) {
+      body.setAttribute("stroke-width", String(strokeWidth));
+      body.setAttribute("vector-effect", "non-scaling-stroke");
+    }
+    // Seam mask triangle without stroke so the wedge merges smoothly into the bubble.
+    const seam = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    const insetX = b1[0] === 0 ? 1800 : b1[0] === 21600 ? 19800 : (b1[0] + b2[0]) / 2;
+    const insetY = b1[1] === 0 ? 1800 : b1[1] === 21600 ? 19800 : (b1[1] + b2[1]) / 2;
+    seam.setAttribute("points", `${b1[0]},${b1[1]} ${tx},${ty} ${b2[0]},${b2[1]} ${insetX},${insetY}`);
+    seam.setAttribute("fill", fill);
+    seam.setAttribute("stroke", "none");
+    svg.append(body, wedge, seam);
+    element.style.backgroundColor = "transparent";
+    element.style.border = "none";
+    element.style.overflow = "visible";
+    element.prepend(svg);
+    return layer.type === "shape";
+  }
+
+  const clip = autoShapeClipPath(shapeType);
+  if (!clip) {
+    if (shapeType === "WEDGE_ROUND_RECT_CALLOUT") {
+      element.style.borderRadius = "14% / 22%";
+    } else if (shapeType === "WEDGE_ELLIPSE_CALLOUT") {
+      element.style.borderRadius = "50%";
+    }
+    return false;
+  }
+
+  // Render pure geometric shapes with inline SVG so strokes are never clipped off by CSS clip-path.
+  if (layer.type === "shape" || !String(layer.text || "").trim()) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "layer-autoshape-svg");
+    let geom = null;
+    if (shapeType === "ELLIPSE" || shapeType === "OVAL") {
+      geom = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      geom.setAttribute("cx", "50");
+      geom.setAttribute("cy", "50");
+      geom.setAttribute("rx", "49");
+      geom.setAttribute("ry", "49");
+    } else {
+      const pts = polygonPointsFromClipPath(clip);
+      if (pts) {
+        geom = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        geom.setAttribute("points", pts);
+      }
+    }
+    if (geom) {
+      geom.setAttribute("fill", fill);
+      geom.setAttribute("stroke", stroke);
+      if (hasStroke) {
+        geom.setAttribute("stroke-width", String(strokeWidth));
+        geom.setAttribute("stroke-linejoin", "miter");
+        geom.setAttribute("vector-effect", "non-scaling-stroke");
+      }
+      svg.append(geom);
+      element.style.backgroundColor = "transparent";
+      element.style.border = "none";
+      element.style.clipPath = "";
+      element.style.webkitClipPath = "";
+      element.style.overflow = "visible";
+      element.append(svg);
+      return true;
+    }
+  }
+  return false;
+}
+
 function applyAutoShapeGeometry(element, layer) {
   const shapeType = String(layer.shapeType || "");
-  const clip = autoShapeClipPath(shapeType);
-  if (clip) {
-    element.style.clipPath = clip;
-    element.style.webkitClipPath = clip;
-    element.dataset.autoShapeClip = shapeType;
-  }
   if (shapeType === "LINE") {
-    // PPT line AutoShapes are stroked diagonals in their bounding box.
+    // PPT line AutoShapes are stroked diagonals or orthogonal segments in their bounding box.
     element.classList.add("layer-line");
     element.textContent = "";
     element.style.backgroundColor = "transparent";
     element.style.border = "none";
+    element.style.overflow = "visible";
     const style = layer.style || {};
     const stroke = cssColorFromPpt(style.lineColor) || "#ffff00";
     const widthPt = Number(style.lineWidth || 1.5);
+    const bw = Number(layer.bounds && layer.bounds.width) || 0;
+    const bh = Number(layer.bounds && layer.bounds.height) || 0;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("preserveAspectRatio", "none");
     svg.classList.add("layer-line-svg");
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    line.setAttribute("x1", "0");
-    line.setAttribute("y1", "0");
-    line.setAttribute("x2", "100");
-    line.setAttribute("y2", "100");
+    if (bh === 0 && bw > 0) {
+      // Pure horizontal line (e.g. s311 crosshair): give non-zero SVG height so it never collapses.
+      element.style.height = "4px";
+      element.style.marginTop = "-2px";
+      line.setAttribute("x1", "0");
+      line.setAttribute("y1", "50");
+      line.setAttribute("x2", "100");
+      line.setAttribute("y2", "50");
+    } else if (bw === 0 && bh > 0) {
+      // Pure vertical line (e.g. s311 crosshair): give non-zero SVG width so it never collapses.
+      element.style.width = "4px";
+      element.style.marginLeft = "-2px";
+      line.setAttribute("x1", "50");
+      line.setAttribute("y1", "0");
+      line.setAttribute("x2", "50");
+      line.setAttribute("y2", "100");
+    } else {
+      line.setAttribute("x1", "0");
+      line.setAttribute("y1", "0");
+      line.setAttribute("x2", "100");
+      line.setAttribute("y2", "100");
+    }
     line.setAttribute("stroke", stroke);
-    line.setAttribute("stroke-width", String(Math.max(widthPt * 1.2, 1)));
+    line.setAttribute("stroke-width", String(Math.max(widthPt * 1.2, 1.2)));
     line.setAttribute("vector-effect", "non-scaling-stroke");
     if (style.lineDash && style.lineDash !== "SOLID") {
       line.setAttribute("stroke-dasharray", "6 4");
     }
     svg.append(line);
     element.append(svg);
+    return;
+  }
+  if (mountVectorAutoShapeSvg(element, layer)) {
+    return;
+  }
+  const clip = autoShapeClipPath(shapeType);
+  if (clip) {
+    element.style.clipPath = clip;
+    element.style.webkitClipPath = clip;
+    element.dataset.autoShapeClip = shapeType;
   }
 }
 
@@ -1614,6 +1963,24 @@ function isOpaqueCssColor(value) {
     return Number.parseInt(hex.slice(6, 8), 16) >= 250;
   }
   return false;
+}
+
+function hasVisibleCssColor(value) {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "transparent" || trimmed === "none") {
+    return false;
+  }
+  const hex = trimmed.replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+    return true;
+  }
+  if (/^[0-9a-fA-F]{8}$/.test(hex)) {
+    return Number.parseInt(hex.slice(6, 8), 16) > 0;
+  }
+  return true;
 }
 
 function pointFontToContainer(value) {
@@ -1789,7 +2156,11 @@ function mountWordArtPlainFit(element, layer, slant) {
   const vbH = Math.max(Math.round(vbW * (boundsH / boundsW)), 40);
   const fontFamily = (layer.geoText && layer.geoText.fontFamily) || firstRun.fontFamily || "Arial Black";
   const fontSize = vbH * 0.8;
-  const strokeWidth = strokeColor ? Math.max(Number(style.lineWidth || 1) * 2.5 * (vbH / 1000), 2.5) : 0;
+  // Scale outline visibly in viewBox units so white WordArt (e.g. Slide 357 "Back" on white bg)
+  // always displays a crisp black stroke matching PowerPoint.
+  const strokeWidth = strokeColor
+    ? Math.min(Math.max(Number(style.lineWidth || 0.75) * 18, 16), Math.max(vbH * 0.08, 12))
+    : 0;
 
   element.textContent = "";
   element.dataset.wordArtText = text;
@@ -2007,12 +2378,129 @@ function mountWordArtPathWarp(element, layer, geometry) {
 }
 
 
+function layerHasRichRuns(layer) {
+  if (!layer) {
+    return false;
+  }
+  const paragraphs = layer.paragraphs || [];
+  if (Array.isArray(paragraphs) && paragraphs.length > 1) {
+    return true;
+  }
+  const runs = layer.textRuns;
+  if (!Array.isArray(runs) || runs.length <= 1) {
+    return false;
+  }
+  const styles = new Set();
+  for (const run of runs) {
+    if (!String(run.text || "").trim()) {
+      continue;
+    }
+    styles.add(
+      `${run.fontSize || ""}|${run.bold ? 1 : 0}|${run.italic ? 1 : 0}|${run.underline ? 1 : 0}|${run.fontColor || ""}|${run.fontFamily || ""}`,
+    );
+    if (styles.size > 1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function mountRichTextRuns(element, layer) {
+  const text = String(layer.text || "");
+  const runs = layer.textRuns || [];
+  const paragraphs = layer.paragraphs || [];
+  if (!text || !runs.length) {
+    return false;
+  }
+  const calloutSvg = element.querySelector(":scope > svg.layer-callout-svg");
+  element.textContent = "";
+  if (calloutSvg) {
+    element.append(calloutSvg);
+  }
+  const container = document.createElement("div");
+  container.className = "layer-text-content";
+  // Build paragraph ranges (fallback to single paragraph covering all text).
+  const paraList =
+    paragraphs.length > 0
+      ? paragraphs
+      : [{ start: 0, length: text.length, textAlign: "LEFT", lineSpacing: 100, spaceBefore: 0, spaceAfter: 0 }];
+  // Dense magazine articles (>=6 paragraphs, e.g. s271) need tight paragraph gaps
+  // so final lines stay above adjacent art; compact 2-5 paragraph option/dialogue
+  // boxes (s42/s43/s166/s168/s180) use PowerPoint's full spaceBefore spacing.
+  const spaceScale = paraList.length >= 6 ? 0.06 : 0.48;
+
+  for (let pi = 0; pi < paraList.length; pi += 1) {
+    const p = paraList[pi];
+    const pStart = Number(p.start) || 0;
+    const pLen = Number(p.length) || 0;
+    const pEnd = pStart + pLen;
+    const pDiv = document.createElement("div");
+    pDiv.className = "layer-text-p";
+    if (p.textAlign) {
+      pDiv.style.textAlign = String(p.textAlign).toLowerCase();
+    }
+    if (Number.isFinite(p.lineSpacing) && p.lineSpacing > 0) {
+      pDiv.style.lineHeight = String(p.lineSpacing / 100);
+    }
+    if (pi > 0 && Number.isFinite(p.spaceBefore) && p.spaceBefore > 0) {
+      pDiv.style.marginTop = `${Math.min(p.spaceBefore / 100, 1.2) * spaceScale}em`;
+    }
+    let cursor = pStart;
+    for (const run of runs) {
+      const rStart = Number(run.start) || 0;
+      const rEnd = rStart + (Number(run.length) || 0);
+      const ovStart = Math.max(cursor, rStart);
+      const ovEnd = Math.min(pEnd, rEnd);
+      if (ovEnd <= ovStart) {
+        continue;
+      }
+      let slice = text.slice(ovStart, ovEnd);
+      // Strip trailing paragraph newline since each paragraph is a block <div>.
+      if (ovEnd === pEnd && slice.endsWith("\n")) {
+        slice = slice.slice(0, -1);
+      }
+      if (!slice) {
+        cursor = ovEnd;
+        continue;
+      }
+      const span = document.createElement("span");
+      span.textContent = slice;
+      if (run.fontFamily) {
+        span.style.fontFamily = `"${run.fontFamily}", Arial, sans-serif`;
+      }
+      if (Number.isFinite(run.fontSize)) {
+        span.style.fontSize = pointFontToContainer(run.fontSize);
+      }
+      if (run.fontColor) {
+        span.style.color = cssColorFromPpt(run.fontColor);
+      }
+      span.style.fontWeight = run.bold ? "700" : "400";
+      span.style.fontStyle = run.italic ? "italic" : "normal";
+      span.style.textDecoration = run.underline
+        ? "underline"
+        : run.strikethrough
+          ? "line-through"
+          : "none";
+      pDiv.append(span);
+      cursor = ovEnd;
+    }
+    if (!pDiv.childNodes.length) {
+      // Preserve intentional blank paragraph spacing.
+      pDiv.textContent = "\u00a0";
+    }
+    container.append(pDiv);
+  }
+  element.append(container);
+  return true;
+}
+
 function applyTextLayerStyle(element, layer) {
   const textStyle = layer.textStyle || {};
   const firstRun = (layer.textRuns || [])[0] || {};
   const firstParagraph = (layer.paragraphs || [])[0] || {};
   const wordArt = Boolean(layer.wordArt);
   element.style.display = "flex";
+  element.style.flexDirection = wordArt ? "row" : "column";
   element.style.paddingLeft = pointWidthToContainer(wordArt ? 0 : textStyle.leftInset);
   element.style.paddingRight = pointWidthToContainer(wordArt ? 0 : textStyle.rightInset);
   element.style.paddingTop = pointHeightToContainer(wordArt ? 0 : textStyle.topInset);
@@ -2020,13 +2508,32 @@ function applyTextLayerStyle(element, layer) {
   element.style.whiteSpace = textStyle.wordWrap === false || wordArt ? "pre" : "pre-wrap";
   element.style.overflowWrap = textStyle.wordWrap === false || wordArt ? "normal" : "break-word";
   element.style.textAlign = String((wordArt ? "CENTER" : firstParagraph.textAlign) || "LEFT").toLowerCase();
-  element.style.alignItems =
-    wordArt || textStyle.verticalAlignment === "MIDDLE"
-      ? "center"
-      : textStyle.verticalAlignment === "BOTTOM"
-        ? "flex-end"
-        : "flex-start";
-  element.style.justifyContent = wordArt ? "center" : "flex-start";
+  // Safe vertical alignment: avoid clipping top lines when a text box overflows its authored height
+  // (e.g. SPOTCO Weekly magazine articles on slides 269-271).
+  if (wordArt) {
+    element.style.alignItems = "center";
+    element.style.justifyContent = "center";
+  } else {
+    element.style.alignItems = "stretch";
+    element.style.justifyContent =
+      textStyle.verticalAlignment === "MIDDLE"
+        ? "safe center"
+        : textStyle.verticalAlignment === "BOTTOM"
+          ? "flex-end"
+          : "flex-start";
+    // Keep solid opaque dialogue plates clipped to their authored box (prevents stacked
+    // dialogue bleed-through on s279/s309), while letting unbacked text boxes & callouts overflow.
+    const hasSolidPlate =
+      layer.style &&
+      isOpaqueCssColor(layer.style.fillColor) &&
+      !String(layer.shapeType || "").includes("CALLOUT");
+    element.style.overflow = hasSolidPlate ? "hidden" : "visible";
+  }
+  if (!wordArt && layer.calloutAdjs && String(layer.shapeType || "").includes("CALLOUT")) {
+    mountVectorAutoShapeSvg(element, layer);
+  } else if (!wordArt && (layer.shapeType === "WEDGE_ROUND_RECT_CALLOUT" || layer.shapeType === "WEDGE_ELLIPSE_CALLOUT")) {
+    element.style.borderRadius = layer.shapeType === "WEDGE_ELLIPSE_CALLOUT" ? "50%" : "14% / 22%";
+  }
   const fontFamily = (layer.geoText && layer.geoText.fontFamily) || firstRun.fontFamily;
   if (wordArt) {
     element.style.fontFamily = fontFamily
@@ -2171,12 +2678,6 @@ function applyPngUnderlayWordArtHoles(screen) {
     clearPngUnderlayWordArtHoles();
     return;
   }
-  // Title redesign (slide-002): landscape PNG carries baked logo/CTA; do not
-  // punch underlay holes for live WordArt (CSS hides WordArt + start text).
-  if (screen && screen.id === "slide-002") {
-    clearPngUnderlayWordArtHoles();
-    return;
-  }
   const holes = (screen.layers || []).filter(isPathWarpedWordArt);
   if (!holes.length) {
     clearPngUnderlayWordArtHoles();
@@ -2242,6 +2743,11 @@ function applyResidualCombatOptionStyle(screen) {
       hotspot.residualStatus === "accepted_source_self" ||
       String(hotspot.behaviorStatus || "").startsWith("documented_residual_self");
     if (!residual) {
+      continue;
+    }
+    // Non-combat graphic/hub self-links (e.g. Slide 122 shop item icons, Slide 83
+    // wrong-planet cards) must stay full opacity just like PowerPoint.
+    if (hotspot.residualKind === "hub_image_self") {
       continue;
     }
     const element = state.currentLayerElements.get(String(hotspot.shapeId));
@@ -2376,8 +2882,12 @@ function hideIfPureOfficeGreenPlaceholder(image, hostElement) {
  * not during slideshow. Match that: keep the layer element for media command
  * targeting, but never paint the yellow speaker bitmap.
  */
-function isSlideshowHiddenMediaIcon(layer) {
+function isSlideshowHiddenMediaIcon(layer, clickableMediaShapeIds = null) {
   if (!layer) {
+    return false;
+  }
+  // Sound Test (slide 358): on-screen clickable speaker icons MUST stay visible!
+  if (clickableMediaShapeIds && clickableMediaShapeIds.has(String(layer.shapeId))) {
     return false;
   }
   if (layer.hideDuringShow === true || layer.mediaDisplay === false) {
@@ -2390,6 +2900,11 @@ function renderLayers(screen) {
   layersLayer.replaceChildren();
   state.currentLayerElements = new Map();
   const layers = screen.layers || [];
+  const clickableMediaShapeIds = new Set(
+    (screen.hotspots || [])
+      .filter((hotspot) => hotspot && hotspot.action === "media" && hotspot.clickable)
+      .map((hotspot) => String(hotspot.shapeId)),
+  );
   const typeCounts = {};
   const animatedShapeIds = [];
   let emptyPlaceholders = 0;
@@ -2397,7 +2912,7 @@ function renderLayers(screen) {
   for (const layer of layers) {
     const element = document.createElement("div");
     positionLayerElement(element, layer);
-    const hideMediaIcon = isSlideshowHiddenMediaIcon(layer);
+    const hideMediaIcon = isSlideshowHiddenMediaIcon(layer, clickableMediaShapeIds);
     if (hideMediaIcon) {
       // PPT slideshow: display="0" on cMediaNode — do not show speaker/media art.
       element.classList.add("media-icon-hidden-during-show");
@@ -2419,7 +2934,7 @@ function renderLayers(screen) {
       hideIfPureOfficeGreenPlaceholder(image, element);
       element.append(image);
     } else if (layer.type === "shape") {
-      // Geometric AutoShapes (clip-art seals, arrows, ellipses, lines…).
+      // Geometric AutoShapes (clip-art seals, arrows, ellipses, lines, freeforms…).
       element.classList.add("geometric-autoshape");
       element.textContent = "";
       applyAutoShapeGeometry(element, layer);
@@ -2427,14 +2942,15 @@ function renderLayers(screen) {
       const emptyPlaceholder = Boolean(layer.emptyTextPlaceholder) || !String(layer.text || "").trim();
       if (emptyPlaceholder && !layer.wordArt) {
         emptyPlaceholders += 1;
-        const fill = layer.style && layer.style.fillColor;
-        const hasOpaqueFill = isOpaqueCssColor(fill);
-        // Filled empty AutoShapes are slide plates (e.g. black intro field), not
-        // hollow text boxes — keep the solid fill visible.
-        if (hasOpaqueFill) {
+        const style = layer.style || {};
+        const hasVisibleFillOrStroke =
+          hasVisibleCssColor(style.fillColor) ||
+          (hasVisibleCssColor(style.lineColor) && Number(style.lineWidth || 0) > 0);
+        // Filled or bordered empty AutoShapes (including translucent plates like
+        // Sound Test's #c0c0c0e8 boxes) must stay visible.
+        if (hasVisibleFillOrStroke) {
           element.classList.add("filled-empty-shape");
           element.textContent = "";
-          // Legacy path: still apply clip-path if a geometric type slipped through.
           applyAutoShapeGeometry(element, layer);
         } else {
           element.classList.add("empty-text-placeholder");
@@ -2450,6 +2966,20 @@ function renderLayers(screen) {
       } else {
         element.textContent = layer.text || "";
         applyTextLayerStyle(element, layer);
+        if (!layer.wordArt && layerHasRichRuns(layer)) {
+          mountRichTextRuns(element, layer);
+        }
+        // Tag borderless opaque dialogue text plates (e.g. #c0c0c0 stacked lines
+        // on s279/s309) so newer stacked lines cleanly eclipse taller older lines.
+        if (
+          !layer.wordArt &&
+          layer.shapeType === "TEXT_BOX" &&
+          layer.style &&
+          isOpaqueCssColor(layer.style.fillColor) &&
+          !layer.style.lineColor
+        ) {
+          element.dataset.dialoguePlate = "1";
+        }
       }
     }
     state.currentLayerElements.set(String(layer.shapeId), element);
@@ -2921,7 +3451,7 @@ function ensureIterateUnits(element, iterate) {
     return null;
   }
   if (element.dataset.iteratePrepared === kind) {
-    const existing = Array.from(element.querySelectorAll(":scope > .anim-iterate-unit"));
+    const existing = Array.from(element.querySelectorAll(".anim-iterate-unit"));
     if (!existing.length) {
       return null;
     }
@@ -2930,28 +3460,142 @@ function ensureIterateUnits(element, iterate) {
   if (element.querySelector("img") || element.querySelector("svg.wordart-curve-svg")) {
     return null;
   }
+  // Preserve rich multi-paragraph / multi-color DOM structure (e.g. Slide 34 orange
+  // "Warp Gate" runs and paragraph breaks) when splitting into typewriter units.
+  const richContent = element.querySelector(":scope > .layer-text-content");
+  if (richContent) {
+    if (!element.dataset.richSnapshot) {
+      element.dataset.richSnapshot = richContent.innerHTML;
+    }
+    const units = [];
+    const spans = Array.from(richContent.querySelectorAll(".layer-text-p > span"));
+    for (const runSpan of spans) {
+      const runText = runSpan.textContent || "";
+      const parts = splitIterateText(runText, kind);
+      if (!parts.length) {
+        continue;
+      }
+      runSpan.textContent = "";
+      if (kind === "byLetter") {
+        let wordWrap = null;
+        for (const part of parts) {
+          if (part === "\n") {
+            wordWrap = null;
+            runSpan.append(document.createElement("br"));
+            continue;
+          }
+          const u = document.createElement("span");
+          u.className = "anim-iterate-unit";
+          u.textContent = part;
+          u.style.opacity = "0";
+          u.style.transform = "scale(1)";
+          u.style.transformOrigin = "center center";
+          if (/^\s+$/.test(part)) {
+            wordWrap = null;
+            u.style.whiteSpace = "pre-wrap";
+            runSpan.append(u);
+          } else {
+            if (!wordWrap) {
+              wordWrap = document.createElement("span");
+              wordWrap.style.whiteSpace = "nowrap";
+              runSpan.append(wordWrap);
+            }
+            wordWrap.append(u);
+          }
+          units.push(u);
+        }
+      } else {
+        for (const part of parts) {
+          if (part === "\n") {
+            runSpan.append(document.createElement("br"));
+            continue;
+          }
+          const u = document.createElement("span");
+          u.className = "anim-iterate-unit";
+          u.textContent = part;
+          u.style.opacity = "0";
+          u.style.transform = "scale(1)";
+          u.style.transformOrigin = "center center";
+          u.style.whiteSpace = "pre-wrap";
+          runSpan.append(u);
+          units.push(u);
+        }
+      }
+    }
+    if (units.length) {
+      element.classList.add("anim-iterate-host");
+      element.dataset.iteratePrepared = kind;
+      return iterateIsBackwards(iterate) ? units.slice().reverse() : units;
+    }
+  }
   const text = element.dataset.wordArtText || element.textContent || "";
   const parts = splitIterateText(text, kind);
   if (!parts.length) {
     return null;
   }
+  // Preserve any callout background SVG sitting inside the element before replacing text.
+  const calloutSvg = element.querySelector(":scope > svg.layer-callout-svg");
   element.textContent = "";
+  if (calloutSvg) {
+    element.append(calloutSvg);
+  }
   element.classList.add("anim-iterate-host");
   element.dataset.iteratePrepared = kind;
+  // Wrap units inside a single flow container so flex-direction: column on
+  // .layer-text never stacks individual letters/words vertically.
+  const flow = document.createElement("div");
+  flow.className = "anim-iterate-flow";
   const units = [];
-  for (const part of parts) {
-    const span = document.createElement("span");
-    span.className = "anim-iterate-unit";
-    span.textContent = part;
-    span.style.opacity = "0";
-    span.style.transform = "scale(1)";
-    span.style.transformOrigin = "center center";
-    if (/^\s+$/.test(part)) {
-      span.style.whiteSpace = "pre";
+  if (kind === "byLetter") {
+    // Group non-whitespace characters into nowrap word wrappers so line breaks
+    // only occur at spaces/newlines, never mid-word between letter spans.
+    let wordSpan = null;
+    for (const part of parts) {
+      if (part === "\n") {
+        wordSpan = null;
+        flow.append(document.createElement("br"));
+        continue;
+      }
+      const span = document.createElement("span");
+      span.className = "anim-iterate-unit";
+      span.textContent = part;
+      span.style.opacity = "0";
+      span.style.transform = "scale(1)";
+      span.style.transformOrigin = "center center";
+      if (/^\s+$/.test(part)) {
+        wordSpan = null;
+        span.style.whiteSpace = "pre-wrap";
+        flow.append(span);
+      } else {
+        if (!wordSpan) {
+          wordSpan = document.createElement("span");
+          wordSpan.style.whiteSpace = "nowrap";
+          flow.append(wordSpan);
+        }
+        wordSpan.append(span);
+      }
+      units.push(span);
     }
-    element.append(span);
-    units.push(span);
+  } else {
+    for (const part of parts) {
+      if (part === "\n") {
+        flow.append(document.createElement("br"));
+        continue;
+      }
+      const span = document.createElement("span");
+      span.className = "anim-iterate-unit";
+      span.textContent = part;
+      span.style.opacity = "0";
+      span.style.transform = "scale(1)";
+      span.style.transformOrigin = "center center";
+      if (/^\s+$/.test(part)) {
+        span.style.whiteSpace = "pre-wrap";
+      }
+      flow.append(span);
+      units.push(span);
+    }
   }
+  element.append(flow);
   return iterateIsBackwards(iterate) ? units.slice().reverse() : units;
 }
 
@@ -3036,7 +3680,7 @@ function iterateExtraDuration(node) {
       continue;
     }
     const text = element.dataset.iteratePrepared
-      ? Array.from(element.querySelectorAll(":scope > .anim-iterate-unit"))
+      ? Array.from(element.querySelectorAll(".anim-iterate-unit"))
           .map((unit) => unit.textContent || "")
           .join("")
       : element.textContent || "";
@@ -3061,10 +3705,27 @@ function resetIterateHost(element) {
   if (!element || !element.dataset.iteratePrepared) {
     return;
   }
-  const text = Array.from(element.querySelectorAll(":scope > .anim-iterate-unit"))
-    .map((unit) => unit.textContent || "")
-    .join("");
+  const richContent = element.querySelector(":scope > .layer-text-content");
+  if (richContent && element.dataset.richSnapshot) {
+    richContent.innerHTML = element.dataset.richSnapshot;
+    delete element.dataset.richSnapshot;
+    delete element.dataset.iteratePrepared;
+    element.classList.remove("anim-iterate-host");
+    return;
+  }
+  const calloutSvg = element.querySelector(":scope > svg.layer-callout-svg");
+  const flow = element.querySelector(":scope > .anim-iterate-flow");
+  const text = flow
+    ? Array.from(flow.childNodes)
+        .map((node) => (node.nodeName === "BR" ? "\n" : node.textContent || ""))
+        .join("")
+    : Array.from(element.querySelectorAll(".anim-iterate-unit"))
+        .map((unit) => unit.textContent || "")
+        .join("");
   element.textContent = text;
+  if (calloutSvg) {
+    element.prepend(calloutSvg);
+  }
   delete element.dataset.iteratePrepared;
   element.classList.remove("anim-iterate-host");
 }
@@ -3156,15 +3817,39 @@ function applyBehaviorToIterateUnits(node, behavior, hostElements, strings, timi
       continue;
     }
 
-    // Container holds letters; letters own opacity/visibility for stagger.
-    host.style.visibility = "visible";
-    if (host.style.opacity === "0" || host.style.opacity === "") {
-      host.style.opacity = "1";
+    const isHideBehavior =
+      (behavior.kind === "set" && strings.includes("hidden")) ||
+      (behavior.kind === "effect" && effectTransitionIsOut(behavior));
+    if (!isHideBehavior) {
+      // Container holds letters; letters own opacity/visibility for stagger.
+      host.style.visibility = "visible";
+      if (host.style.opacity === "0" || host.style.opacity === "") {
+        host.style.opacity = "1";
+      }
+      // The direct style write above bypasses revealAnimationElement, so
+      // hotspot buttons gated on this shape's reveal would stay disabled
+      // forever (slides 313/341: -Shot text revealed byLetter). Sync them.
+      syncHotspotsForShapeVisibility(shapeId, true);
+      if (host.dataset && host.dataset.dialoguePlate === "1") {
+        hideEclipsedStackedDialoguePlates();
+      }
+    } else {
+      // Hide host box (including solid #c0c0c0 dialogue fills on s132/s142/s157/s180
+      // and floating text on s50/s87) once the iterate exit finishes.
+      const finishDelay =
+        Math.max(units.length - 1, 0) * interval +
+        (behavior.kind === "effect" ? Math.max(timing.duration, 0) : 0);
+      scheduleAnimation(
+        () => {
+          host.style.visibility = "hidden";
+          host.style.opacity = "0";
+          syncHotspotsForShapeVisibility(shapeId, false);
+        },
+        finishDelay,
+        "iterate-host-hide",
+        { shapeId, node: animationNodeInfo(node), finishDelay },
+      );
     }
-    // The direct style write above bypasses revealAnimationElement, so
-    // hotspot buttons gated on this shape's reveal would stay disabled
-    // forever (slides 313/341: -Shot text revealed byLetter). Sync them.
-    syncHotspotsForShapeVisibility(shapeId, true);
 
     for (let index = 0; index < units.length; index += 1) {
       const unit = units[index];
@@ -3435,6 +4120,44 @@ function syncAllAnimatedHotspots() {
   }
 }
 
+function hideEclipsedStackedDialoguePlates() {
+  const plates = [];
+  for (const element of state.currentLayerElements.values()) {
+    if (!element || !element.dataset || element.dataset.dialoguePlate !== "1") {
+      continue;
+    }
+    if (element.style.visibility === "hidden" || element.style.opacity === "0") {
+      continue;
+    }
+    plates.push({
+      element,
+      z: Number.parseInt(element.style.zIndex || "0", 10) || 0,
+      x: Number.parseFloat(element.dataset.basePptX || "0"),
+      y: Number.parseFloat(element.dataset.basePptY || "0"),
+      w: Number.parseFloat(element.dataset.basePptW || "0"),
+    });
+  }
+  if (plates.length < 2) {
+    return;
+  }
+  plates.sort((a, b) => a.z - b.z);
+  for (let i = 0; i < plates.length; i += 1) {
+    const lower = plates[i];
+    for (let j = i + 1; j < plates.length; j += 1) {
+      const upper = plates[j];
+      if (
+        Math.abs(upper.x - lower.x) <= 0.025 &&
+        Math.abs(upper.y - lower.y) <= 0.025 &&
+        Math.abs(upper.w - lower.w) <= 0.08
+      ) {
+        lower.element.style.visibility = "hidden";
+        lower.element.style.opacity = "0";
+        break;
+      }
+    }
+  }
+}
+
 function revealAnimationElement(element) {
   if (!element) {
     return;
@@ -3450,6 +4173,9 @@ function revealAnimationElement(element) {
   }
   if (element.dataset && element.dataset.shapeId) {
     syncHotspotsForShapeVisibility(element.dataset.shapeId, true);
+  }
+  if (element.dataset && element.dataset.dialoguePlate === "1") {
+    hideEclipsedStackedDialoguePlates();
   }
 }
 
@@ -4281,6 +5007,34 @@ function applyBehavior(node, behavior, iterateContext = null) {
   }
 }
 
+function isInteractiveClickSequence(node) {
+  const parsed = nodeParsed(node);
+  if (parsed.nodeType !== 1) {
+    return false;
+  }
+  return (node.conditions || []).some((condition) => {
+    const c = condition.parsed;
+    return c && c.triggerEvent === 5;
+  });
+}
+
+function nodeAutoStartsOnSlideEntry(node) {
+  return (node.conditions || []).some((condition) => {
+    const c = condition.parsed;
+    if (!c) {
+      return false;
+    }
+    // MS-PPT OnBegin (triggerEvent=1, delay>=0) or explicit delayMs=0 (not indefinite -1).
+    if (c.triggerEvent === 1 && (c.delayMs === undefined || c.delayMs >= 0)) {
+      return true;
+    }
+    if (c.triggerEvent === 0 && c.delayMs === 0) {
+      return true;
+    }
+    return false;
+  });
+}
+
 function runAnimationNode(node, baseDelay = 0, allowClickNode = false, allowTriggeredNode = false, autoplay = false, iterateContext = null) {
   runtimeLog("animation:node-evaluate", {
     node: animationNodeInfo(node),
@@ -4290,6 +5044,15 @@ function runAnimationNode(node, baseDelay = 0, allowClickNode = false, allowTrig
     autoplay,
     completed: state.animationCompletedNodes.has(node.id),
   });
+  // Shape-click interactive sequences (e.g. Sound Test speaker icons, triggerEvent=5)
+  // are driven by hotspot clicks, never auto-run on slide entry.
+  if (isInteractiveClickSequence(node) && !allowClickNode) {
+    runtimeLog("animation:interactive-seq-skipped", {
+      node: animationNodeInfo(node),
+      reason: "interactiveSeq waits for shape hotspot click",
+    });
+    return;
+  }
   if (state.animationCompletedNodes.has(node.id) && nodeRestartMode(node) === 0 && !allowTriggeredNode && !allowClickNode) {
     runtimeLog("animation:node-skipped", { node: animationNodeInfo(node), reason: "already completed and restart is disabled" });
     return;
@@ -4299,7 +5062,13 @@ function runAnimationNode(node, baseDelay = 0, allowClickNode = false, allowTrig
     runtimeLog("animation:node-waiting", { node: animationNodeInfo(node), reason: "start/end trigger condition" });
     return;
   }
-  if (nodeWaitsForClick(node) && !allowClickNode && !autoplay) {
+  const mainSeqHasAutoStartChild =
+    nodeParsed(node).nodeType === 1 &&
+    !isInteractiveClickSequence(node) &&
+    Array.isArray(node.children) &&
+    node.children.length > 0 &&
+    nodeAutoStartsOnSlideEntry(node.children[0]);
+  if (nodeWaitsForClick(node) && !allowClickNode && !autoplay && !mainSeqHasAutoStartChild) {
     state.animationQueue.push(node);
     runtimeLog("animation:node-queued", {
       node: animationNodeInfo(node),
@@ -4461,6 +5230,30 @@ function scheduleSubEffectNodes(node, startDelay, autoplay = false, iterateConte
     children: subEffects.map((child) => animationNodeInfo(child)),
   });
   for (const sub of subEffects) {
+    // Embedded animation SFX (RT_VisualSoundAtom: explode, chimes, suction, voltage,
+    // push, wind, cashreg) sit in subEffects[].targets[] with kind === "sound".
+    const soundTargets = (sub.targets || []).filter(
+      (target) => target && target.kind === "sound" && Number.isFinite(target.soundId),
+    );
+    if (soundTargets.length) {
+      const sfxDelay = startDelay + nodeDelay(sub);
+      for (const target of soundTargets) {
+        const audioSource = state.audioByEmbeddedId.get(Number(target.soundId));
+        if (audioSource) {
+          scheduleAnimation(
+            () => {
+              playAudioSource(audioSource, 0, { replaceExisting: false, isSfx: true });
+            },
+            sfxDelay,
+            "animation-subeffect-sound",
+            { parent: animationNodeInfo(node), sub: animationNodeInfo(sub), soundId: target.soundId, audioSource },
+          );
+        }
+      }
+      if (!(sub.behaviors && sub.behaviors.length) && !(sub.children && sub.children.length)) {
+        continue;
+      }
+    }
     // AfterEffect "Hide on Next Click": defer until the next OnNext advance.
     if (isHideOnNextClickAfterEffect(sub)) {
       queueHideOnNextClickAfterEffect(sub);
@@ -4509,6 +5302,28 @@ function scheduleChildNodes(node, startDelay, autoplay = false, iterateContext =
     return;
   }
   if (nodeChildrenRunOnClick(node) && !autoplay) {
+    // MS-PPT mainSeq children with an OnBegin (triggerEvent=1, delay>=0) or
+    // delay=0 start condition (afterEffect/withEffect on slide entry) run
+    // automatically without requiring a click; only click-only (-1) children
+    // wait in animationQueue.
+    let autoCount = 0;
+    while (autoCount < children.length && nodeAutoStartsOnSlideEntry(children[autoCount])) {
+      autoCount += 1;
+    }
+    if (autoCount > 0) {
+      for (let index = autoCount; index < children.length; index += 1) {
+        state.animationQueue.push(children[index]);
+      }
+      runtimeLog("animation:children-autostart-onbegin", {
+        node: animationNodeInfo(node),
+        autoCount,
+        remainingQueued: children.length - autoCount,
+      });
+      for (let index = 0; index < autoCount; index += 1) {
+        runAnimationNode(children[index], startDelay, true, false, autoplay, iterateContext);
+      }
+      return;
+    }
     // PPT: the click that opens a click-sequence also plays the first build.
     // Without this, the first stage click only enqueues children and shows
     // nothing (dead click) — e.g. s003 post-title story beats.
@@ -4838,6 +5653,7 @@ function renderScreen(screen) {
   };
   runtimeLog("render:decision", state.lastRenderDecision);
   setupAnimations(screen);
+  hideEclipsedStackedDialoguePlates();
   applyHybridPngTextPolicy(screen);
   applyResidualCombatOptionStyle(screen);
   applySlideTransition(screen);
@@ -4907,6 +5723,25 @@ function autoAdvanceSourceDelayMs(screen) {
   return null;
 }
 
+function screenHasZeroDelayAutoAdvance(screen) {
+  if (!screen || !screen.transition) {
+    return false;
+  }
+  const flags = screen.transition.flagNames || [];
+  if (!flags.includes("autoAdvance")) {
+    return false;
+  }
+  const slideTimeMs = screen.transition.slideTimeMs;
+  if (Number.isFinite(slideTimeMs) && slideTimeMs > 0) {
+    return false;
+  }
+  // Never auto-advance off a slide that has clickable slide-navigation hotspots.
+  const hasNavHotspot = (screen.hotspots || []).some(
+    (hotspot) => hotspot && hotspot.clickable && hotspot.targetSlide,
+  );
+  return !hasNavHotspot;
+}
+
 function scheduleAutoAdvance(screen) {
   const transition = screen.transition;
   const advancement = screen.advancement || null;
@@ -4919,21 +5754,14 @@ function scheduleAutoAdvance(screen) {
   clearAutoAdvanceTimer("rescheduled");
   // ?slide=N only selects the boot slide. Auto-advance still follows advancement
   // policy after max(slideTime, animation timeline) so the PPT continuum works
-  // under the usual QA URL (?debug=1&slide=1). Non-auto slides never schedule.
-  if (!screenAllowsAutoAdvance(screen)) {
+  // under the usual QA URL (?debug=1&slide=1). Also honor PPT SSSlideInfoAtom
+  // autoAdvance with slideTimeMs=0 (advance right after slide animations/transition,
+  // e.g. 15-frame circle warp tunnel s89-s103 and battle/train cutscenes).
+  const zeroDelayAuto = screenHasZeroDelayAutoAdvance(screen);
+  if (!screenAllowsAutoAdvance(screen) && !zeroDelayAuto) {
     runtimeLog("navigation:auto-advance-not-scheduled", {
       screen: { id: screen.id, slide: screen.slide },
       reason: "advancement.autoAdvance is false (or transition autoAdvance flag missing)",
-    });
-    return;
-  }
-  const sourceDelayMs = autoAdvanceSourceDelayMs(screen);
-  if (!Number.isFinite(sourceDelayMs) || sourceDelayMs <= 0) {
-    runtimeLog("navigation:auto-advance-not-scheduled", {
-      screen: { id: screen.id, slide: screen.slide },
-      reason: "autoAdvanceDelayMs / slideTimeMs missing or not positive",
-      advancementDelayMs: advancement ? advancement.autoAdvanceDelayMs : null,
-      transitionSlideTimeMs: transition ? transition.slideTimeMs : null,
     });
     return;
   }
@@ -4948,7 +5776,31 @@ function scheduleAutoAdvance(screen) {
     return;
   }
   const animationTimeline = animationTimelineForScreen(screen);
-  const scheduledDelayMs = Math.max(sourceDelayMs, animationTimeline.durationMs);
+  let sourceDelayMs = autoAdvanceSourceDelayMs(screen);
+  let scheduledDelayMs;
+  if (zeroDelayAuto) {
+    // Wait for animation manifest before scheduling zero-delay auto-advance so
+    // animated slides (e.g. ?slide=10) don't skip before their timeline loads.
+    if (!animationTimeline.available) {
+      return;
+    }
+    sourceDelayMs = 0;
+    scheduledDelayMs =
+      animationTimeline.durationMs > 0
+        ? animationTimeline.durationMs + 450
+        : transitionDuration(screen) + 120;
+  } else {
+    if (!Number.isFinite(sourceDelayMs) || sourceDelayMs <= 0) {
+      runtimeLog("navigation:auto-advance-not-scheduled", {
+        screen: { id: screen.id, slide: screen.slide },
+        reason: "autoAdvanceDelayMs / slideTimeMs missing or not positive",
+        advancementDelayMs: advancement ? advancement.autoAdvanceDelayMs : null,
+        transitionSlideTimeMs: transition ? transition.slideTimeMs : null,
+      });
+      return;
+    }
+    scheduledDelayMs = Math.max(sourceDelayMs, animationTimeline.durationMs);
+  }
   const timerId = ++state.autoAdvanceSequence;
   const fromScreen = { id: screen.id, slide: screen.slide };
   const toScreen = { id: nextScreen.id, slide: nextScreen.slide };

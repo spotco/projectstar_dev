@@ -1,15 +1,33 @@
 {
   "format": "projectstar-clickable-contract-v1",
   "summary": {
-    "okCount": 216,
+    "okCount": 214,
     "violationCount": 0,
-    "residualSelfCount": 11,
+    "residualSelfCount": 13,
     "residualExplicitNoopCount": 17,
     "orphanContinueStageClickCount": 0,
     "passed": true
   },
   "violations": [],
   "residualSelfHyperlinks": [
+    {
+      "slide": 83,
+      "hotspotId": "s083-a965106",
+      "reason": "documented_residual_self",
+      "resolveMethod": "confirmed_self_label_match",
+      "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
+      "residualKind": "hub_image_self",
+      "clickable": false
+    },
+    {
+      "slide": 83,
+      "hotspotId": "s083-a965658",
+      "reason": "documented_residual_self",
+      "resolveMethod": "confirmed_self_label_match",
+      "shapeText": "System Quisti Vela IV\r-=Click to Go to=-\r",
+      "residualKind": "hub_image_self",
+      "clickable": false
+    },
     {
       "slide": 122,
       "hotspotId": "s122-a1119189",

@@ -2935,14 +2935,23 @@
           "choices": [
             {
               "kind": "hyperlink",
-              "targetSlide": 84,
+              "targetSlide": 83,
               "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
-              "resolveMethod": "self_continue_to_next",
+              "resolveMethod": "confirmed_self_label_match",
+              "isSelf": true,
+              "clickable": false
+            },
+            {
+              "kind": "hyperlink",
+              "targetSlide": 84,
+              "shapeText": "System Quisti Vela VI\r-=Click to Go to=-\r",
+              "resolveMethod": "binary_label",
               "isSelf": false,
               "clickable": true
             }
           ],
           "outbound": [
+            83,
             84
           ]
         },
@@ -12949,14 +12958,23 @@
           "choices": [
             {
               "kind": "hyperlink",
-              "targetSlide": 84,
+              "targetSlide": 83,
               "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
-              "resolveMethod": "self_continue_to_next",
+              "resolveMethod": "confirmed_self_label_match",
+              "isSelf": true,
+              "clickable": false
+            },
+            {
+              "kind": "hyperlink",
+              "targetSlide": 84,
+              "shapeText": "System Quisti Vela VI\r-=Click to Go to=-\r",
+              "resolveMethod": "binary_label",
               "isSelf": false,
               "clickable": true
             }
           ],
           "outbound": [
+            83,
             84
           ]
         },
@@ -22206,14 +22224,23 @@
           "choices": [
             {
               "kind": "hyperlink",
-              "targetSlide": 84,
+              "targetSlide": 83,
               "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
-              "resolveMethod": "self_continue_to_next",
+              "resolveMethod": "confirmed_self_label_match",
+              "isSelf": true,
+              "clickable": false
+            },
+            {
+              "kind": "hyperlink",
+              "targetSlide": 84,
+              "shapeText": "System Quisti Vela VI\r-=Click to Go to=-\r",
+              "resolveMethod": "binary_label",
               "isSelf": false,
               "clickable": true
             }
           ],
           "outbound": [
+            83,
             84
           ]
         },
@@ -30727,14 +30754,23 @@
           "choices": [
             {
               "kind": "hyperlink",
-              "targetSlide": 84,
+              "targetSlide": 83,
               "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
-              "resolveMethod": "self_continue_to_next",
+              "resolveMethod": "confirmed_self_label_match",
+              "isSelf": true,
+              "clickable": false
+            },
+            {
+              "kind": "hyperlink",
+              "targetSlide": 84,
+              "shapeText": "System Quisti Vela VI\r-=Click to Go to=-\r",
+              "resolveMethod": "binary_label",
               "isSelf": false,
               "clickable": true
             }
           ],
           "outbound": [
+            83,
             84
           ]
         },

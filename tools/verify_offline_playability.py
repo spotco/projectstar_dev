@@ -84,8 +84,6 @@ def main() -> None:
     if promotes.get("format") != "projectstar-promote-audit-v1":
         fail("promote_audit format unexpected")
     methods = {p.get("resolveMethod") for p in promotes.get("promotes") or []}
-    if "self_continue_to_next" not in methods:
-        fail("promote audit missing method self_continue_to_next")
     if "noop_mirror_sibling_hyperlink" not in methods:
         fail("promote audit missing method noop_mirror_sibling_hyperlink")
     # noop_mirror_sibling_hyperlink is only for *different-shape* leftover
@@ -114,14 +112,21 @@ def main() -> None:
             fail(f"slide {slide} expected noop_mirror_sibling_hyperlink -> {slide + 1}")
         if screen["advancement"].get("stuckReason"):
             fail(f"slide {slide} should not be stuck")
+    # Slide 83 ("Not that one..."): only the correct planet (System Quisti Vela VI)
+    # navigates to slide 84; the two wrong planets stay binary self-links to slide 83.
     s83 = game["screens"][82]
-    cont83 = [
+    nav83 = [
         h
         for h in s83.get("hotspots") or []
-        if h.get("resolveMethod") == "self_continue_to_next" and h.get("targetSlide") == 84
+        if h.get("action") == "hyperlink" and h.get("clickable") and h.get("targetSlide") == 84
     ]
-    if len(cont83) < 2:
-        fail("slide 83 expected two self_continue_to_next travel options -> 84")
+    self83 = [
+        h
+        for h in s83.get("hotspots") or []
+        if h.get("action") == "hyperlink" and h.get("targetSlide") == 83
+    ]
+    if len(nav83) != 1 or len(self83) != 2:
+        fail(f"slide 83 expected 1 correct target->84 and 2 wrong-planet self-links, got nav={len(nav83)} self={len(self83)}")
 
     # Station hub option slides: every menu shape carries exactly one
     # clickable hyperlink hotspot per target (same-shape click+none pairs

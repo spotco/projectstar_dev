@@ -185,22 +185,62 @@ comparison baseline only (no PowerPoint reference exists).
   resumed playthrough (308 → 356 credits → 358 Sound Test) completed
   with no problems and no console errors; 22/22 verifiers still PASS.
 
+## 14. PP10 `mainSeq` OnBegin auto-start & `interactiveSeq` gating
+
+- **Symptom:** non-autoAdvance slides (Game Over s26, magazine page-flip arrows s271/272, Credits s356, Battle menu s10, Warp Gate s42, Punch/Insult s166, final battles s313/341) sat empty/incomplete waiting for a phantom click, while Sound Test (s358) auto-queued all 5 music tracks on entry.
+- **Evidence:** all 232 `mainSeq` containers carry a single child with `OnBegin` (`triggerEvent=1, delayMs=0`) — zero click-gated `mainSeq` children exist in the deck. Slide 358's 5 sequences are `interactiveSeq` (`triggerEvent=5`, `TL_TET_OnClick`) triggered by speaker clicks, not slide entry.
+- **Fix (`docs/app.js`):** skip `interactiveSeq` (`triggerEvent=5`) on slide entry; auto-start `mainSeq` children whose start condition is `OnBegin`/`delay=0` without queuing for a click.
+- **Verify:** s10, s26, s42, s166, s271/272, s313/341, s356 all animate and reveal automatically; s358 stays silent on entry and plays each track only when its speaker icon is clicked.
+
+## 15. Animation SFX, BGM slide spans, and Sound Test audio fidelity
+
+- **Symptom:** 25 embedded animation SFX (`explode`, `chimes`, `suction`, `voltage`, `push`, `wind`, `cashreg`) never played; embedded SFX via `playFrom` killed active BGM (`replaceExisting: true`); BGM never stopped after its authored slide span (`numSld`); preloading all 5 MP3s triggered `net::ERR_ABORTED`.
+- **Evidence:** `animation-manifest.json` carries 25 `subEffects[].targets[]` with `kind: "sound", soundId: N`; audio TimeNodes (`nodeType=4`) carry variant `instance=15` (`TL_TPID_MediaStopAfterSlides`: track2=15, track3=3, track4=10, track5=11).
+- **Fix (`tools/build_game_manifest.py`, `docs/app.js`):** index embedded audio by `embeddedSoundId`, schedule `subEffects` sound targets with `replaceExisting: false` (cloning overlapping rapid SFX like 5× `explode.wav`), keep embedded `playFrom` SFX non-replacing, track `stopAfterSlides` on slide transitions, stop Sound Test audio on leaving s358 (`Clear/Back`), and set `preload="none"` for linked BGM tracks.
+- **Verify:** all 3 independent playtest agents verified every SFX/BGM cue and slide span with zero failed audio requests.
+
+## 16. Visible Sound Test speakers, translucent plates, and WordArt outlines
+
+- **Symptom:** Sound Test (s358) hid all 5 clickable speaker icons and both translucent `#c0c0c0e8` backing boxes; Poster Art (s357) `Back` button was invisible white-on-white WordArt.
+- **Root cause:** `isSlideshowHiddenMediaIcon()` hid all `MovieShape` layers even when clickable; `isOpaqueCssColor()` rejected `<250` alpha (`#c0c0c0e8`); POI reported white `lineColor` on white WordArt where OfficeArt binary `fLine=1` defaults to `#000000`.
+- **Fix (`tools/build_game_manifest.py`, `docs/app.js`):** keep clickable media hotspot icons visible, render empty shapes with any visible fill/stroke alpha `>0`, extract binary WordArt default `#000000ff` strokes and scale SVG outline width cleanly.
+- **Verify:** s358 shows both translucent grey boxes and all 5 speaker icons; s357 `Back` (and s355/s356/s358 WordArt) renders with a crisp black outline.
+
+## 17. Binary `NOT_PRIMITIVE` freeforms, `fRot90` unswap, orthogonal `LINE`s, and callout tails
+
+- **Symptom:** Slide 2's red `"Yah"` scribble/circle/arrow was missing; slides 131/143/215 slanted train/taxi glass doors rendered as plain boxes; rotated missile triangles & shop boosters (123 rotated shapes) rendered squashed/90°-swapped; s311's 4 red crosshair lines collapsed to 0px; all 30 speech/map callouts lacked tails/leader lines.
+- **Fix (`tools/build_game_manifest.py`, `docs/app.js`, `docs/styles.css`):** decode MS-ODRAW `pVertices`/`pSegmentInfo` (`0x0145`/`0x0146`) and callout `adjustValues` (`0x0147`–`0x014C`) directly from the `.ppt` binary; unswap `fRot90` width/height in point space when `45° ≤ rot mod 180° < 135°`; render AutoShapes/freeforms/callouts with inline SVG; give 0-width/0-height orthogonal `LINE`s non-zero SVG span.
+- **Verify:** visual side-by-side comparison vs LibreOffice renders confirms s2, s34, s82/83, s121, s131, s158, s203, s215, s261, s311, s322/330 match closely.
+
+## 18. Multi-run/multi-paragraph rich text, typewriter preservation/exit, and stacked dialogue plates
+
+- **Symptom:** 63 multi-style layers (e.g. SPOTCO Weekly magazine s271) used only the first run's font size/color and clipped text; multi-choice boxes (s42/43/166/168/180) packed options tightly so clicking the visual center of `-Insult` / `-Grab The Gun!!` hit the 1st option; `byLetter` iterate stripped colors/newlines (s34) and failed to hide hosts on exit (s50, s87, s132, s142, s157, s180); stacked opaque `#c0c0c0` dialogue boxes bled through underneath shorter newer lines (s279, s309).
+- **Fix (`docs/app.js`, `docs/styles.css`):** render per-paragraph/per-run DOM spans with `spaceBefore`, snap `hitBand` buttons to rendered `.layer-text-p` rects, wrap `byLetter` words in `nowrap` spans while preserving rich runs/paragraphs, hide `host` on iterate exit behaviors, and hide eclipsed lower-zOrder stacked borderless opaque `TEXT_BOX` dialogue plates.
+- **Verify:** visual-center clicks land accurately on all options (s42/43/166/168/180); zero orphaned gray boxes or bleed-through across all 3 acts.
+
+## 19. Slide 83 wrong-planet self-links, Slide 122 shop opacity, and zero-delay `autoAdvance`
+
+- **Symptom:** Slide 83's two wrong star systems were falsely promoted to Slide 84 by `self_continue_to_next`; Slide 122 dimmed all 11 shop item graphics to 45% opacity; 120 `autoAdvance` slides with `slideTimeMs=0` (including the 15-frame `circle` warp tunnel s89–s103) stalled waiting for manual clicks.
+- **Fix (`tools/advancement_lib.py`, `tools/build_game_manifest.py`, `docs/app.js`):** restrict `self_continue_to_next` to slides without a non-self hyperlink sibling; skip `.residual-combat-option` dimming on `hub_image_self` layers; honor PPT `autoAdvance` with `slideTimeMs=0` once animations + transition finish (when no slide-nav hotspot exists).
+- **Verify:** s83 wrong planets remain on s83 while `System Quisti Vela VI` advances to s84; s122 shop items render at 100% opacity; s4–s11, s84–s104 warp tunnel, and Act 2 cutscenes auto-advance hands-off; 22/22 verifiers PASS; all 3 independent playtesters (Acts 1–3) returned `APPROVED`.
+
+## 20. GitHub Pages payload compaction & project assets
+
+- Compacted `docs/animation-manifest.json` (44 MB → 12 MB) and `docs/game-manifest.json` (6.3 MB → 3.3 MB), removed leftover Goblins `slide-002` CSS/JS rules, and added `docs/assets/project/projectstar_banner.png` (380×200).
+
 ## Known residuals (ship as-is, by design)
 
 - **21 zero-area media hotspots** are non-clickable (authored zero-size
   speaker shapes); their cues still fire from the timing tree.
-- **11 residual self-links** (e.g. slide 122's ship-option rows display
-  prices but link to themselves; the slide exits via "<- EXIT").
+- **13 residual self-links** (11 ship-option rows on slide 122 + 2 wrong
+  star-system cards on slide 83); each slide exits via its real targets.
 - **Photoshop OLE object** renders as its stored preview picture; the
   OLE app is not executed (same policy as the goblins port).
-- **Sound Test (slide 358)** queues all five tracks on entry and they
-  flush on first click — authored behavior ("things will get pretty
-  crazy", per the slide's own note).
-- **`docs/animation-manifest.json` is 43 MB** — fine locally; a
-  per-slide lazy-load split would need a runtime + verifier change.
+- **Sound Test (slide 358)** allows clicked tracks to overlap until
+  `Clear/Back` is clicked — authored behavior ("Press Clear and re-enter
+  this page whenever You want to change songs, or things will get pretty
+  crazy").
 - Author-note slides (60/63/70–72, ordering notes baked into the art)
   are reachable and ship exactly as authored.
 - No Microsoft PowerPoint reference exists; fidelity claims are
-  relative to LibreOffice renders, which are themselves imperfect
-  (e.g. LO paints red corner dots on the slide 3 Start shape that the
-  runtime, following the binary, does not).
+  relative to LibreOffice renders, which are themselves imperfect.

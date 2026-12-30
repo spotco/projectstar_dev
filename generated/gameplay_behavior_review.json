@@ -8,18 +8,18 @@
     "navigationActions": 222,
     "mediaActions": 26,
     "explicitNoopActions": 17,
-    "clickableActions": 216,
-    "clickableNavigationActions": 211,
+    "clickableActions": 214,
+    "clickableNavigationActions": 209,
     "clickableMediaActions": 5,
     "mappedMediaZeroAreaActions": 0,
     "unresolvedMediaActions": 0,
     "behaviorStatusCounts": {
       "clickable_media": 5,
-      "documented_residual_self": 11,
+      "documented_residual_self": 13,
       "documented_zero_area_media": 21,
       "explicit_noop": 17,
       "external_url": 1,
-      "navigation": 210
+      "navigation": 208
     }
   },
   "actions": [
@@ -844,20 +844,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          3744,
+          3744.0,
           4032,
           5472,
-          4137
+          3940.5
         ],
         "x": 0.7,
         "y": 0.8666666666666667,
         "width": 0.25,
-        "height": 0.09097222222222222,
+        "height": 0.04548611111111111,
         "clipped": [
           4032,
-          3744,
+          3744.0,
           5472,
-          4137
+          3940.5
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -879,20 +879,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          3744,
+          3940.5,
           4032,
           5472,
-          4137
+          4137.0
         ],
         "x": 0.7,
-        "y": 0.8666666666666667,
+        "y": 0.9121527777777778,
         "width": 0.25,
-        "height": 0.09097222222222222,
+        "height": 0.04548611111111111,
         "clipped": [
           4032,
-          3744,
+          3940.5,
           5472,
-          4137
+          4137.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -949,20 +949,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          3744,
+          3744.0,
           4032,
           5472,
-          4137
+          3940.5
         ],
         "x": 0.7,
         "y": 0.8666666666666667,
         "width": 0.25,
-        "height": 0.09097222222222222,
+        "height": 0.04548611111111111,
         "clipped": [
           4032,
-          3744,
+          3744.0,
           5472,
-          4137
+          3940.5
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -984,20 +984,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          3744,
+          3940.5,
           4032,
           5472,
-          4137
+          4137.0
         ],
         "x": 0.7,
-        "y": 0.8666666666666667,
+        "y": 0.9121527777777778,
         "width": 0.25,
-        "height": 0.09097222222222222,
+        "height": 0.04548611111111111,
         "clipped": [
           4032,
-          3744,
+          3940.5,
           5472,
-          4137
+          4137.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -3040,10 +3040,10 @@
       "shapeId": 98308,
       "action": "hyperlink",
       "actionCode": 4,
-      "targetSlide": 84,
-      "clickable": true,
-      "enabledNavigation": true,
-      "behaviorStatus": "navigation",
+      "targetSlide": 83,
+      "clickable": false,
+      "enabledNavigation": false,
+      "behaviorStatus": "documented_residual_self",
       "mediaBindingId": null,
       "mediaStatus": null,
       "mediaAudioCueId": null,
@@ -3110,10 +3110,10 @@
       "shapeId": 98310,
       "action": "hyperlink",
       "actionCode": 4,
-      "targetSlide": 84,
-      "clickable": true,
-      "enabledNavigation": true,
-      "behaviorStatus": "navigation",
+      "targetSlide": 83,
+      "clickable": false,
+      "enabledNavigation": false,
+      "behaviorStatus": "documented_residual_self",
       "mediaBindingId": null,
       "mediaStatus": null,
       "mediaAudioCueId": null,
@@ -5184,20 +5184,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2544,
+          2811.0,
           336,
           1536,
-          3345
+          3078.0
         ],
         "x": 0.058333333333333334,
-        "y": 0.5888888888888889,
+        "y": 0.6506944444444445,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           336,
-          2544,
+          2811.0,
           1536,
-          3345
+          3078.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -5219,20 +5219,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2544,
+          3078.0,
           336,
           1536,
-          3345
+          3345.0
         ],
         "x": 0.058333333333333334,
-        "y": 0.5888888888888889,
+        "y": 0.7125,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           336,
-          2544,
+          3078.0,
           1536,
-          3345
+          3345.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -5254,20 +5254,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2544,
+          2811.0,
           336,
           1536,
-          3345
+          3078.0
         ],
         "x": 0.058333333333333334,
-        "y": 0.5888888888888889,
+        "y": 0.6506944444444445,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           336,
-          2544,
+          2811.0,
           1536,
-          3345
+          3078.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -5289,20 +5289,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2544,
+          3078.0,
           336,
           1536,
-          3345
+          3345.0
         ],
         "x": 0.058333333333333334,
-        "y": 0.5888888888888889,
+        "y": 0.7125,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           336,
-          2544,
+          3078.0,
           1536,
-          3345
+          3345.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -5359,20 +5359,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2352,
+          2619.0,
           1152,
           2352,
-          3153
+          2886.0
         ],
         "x": 0.2,
-        "y": 0.5444444444444444,
+        "y": 0.60625,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           1152,
+          2619.0,
           2352,
-          2352,
-          3153
+          2886.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",
@@ -5394,20 +5394,20 @@
       "mediaAudioCueId": null,
       "bounds": {
         "raw": [
-          2352,
+          2886.0,
           1152,
           2352,
-          3153
+          3153.0
         ],
         "x": 0.2,
-        "y": 0.5444444444444444,
+        "y": 0.6680555555555555,
         "width": 0.20833333333333334,
-        "height": 0.18541666666666667,
+        "height": 0.06180555555555556,
         "clipped": [
           1152,
+          2886.0,
           2352,
-          2352,
-          3153
+          3153.0
         ]
       },
       "reviewStatus": "implemented_from_extracted_data",

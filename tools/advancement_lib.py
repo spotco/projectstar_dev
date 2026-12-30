@@ -410,6 +410,7 @@ def resolve_self_hyperlink(
     sole_hyperlink_on_slide: bool,
     next_slide: int | None,
     combat_all_self_promote: bool = False,
+    has_non_self_sibling: bool = False,
 ) -> dict[str, Any]:
     """Decide port target for a binary self-link (or pass through non-self).
 
@@ -432,7 +433,10 @@ def resolve_self_hyperlink(
         }
 
     original = slide
-    if next_slide is not None and is_continue_like_text(shape_text):
+    # Only promote continue-like self-links when the slide has NO real non-self
+    # hyperlink sibling (prevents falsely promoting wrong choices on multi-choice
+    # slides like Slide 83's wrong star systems).
+    if next_slide is not None and not has_non_self_sibling and is_continue_like_text(shape_text):
         return {
             "targetSlide": next_slide,
             "originalTargetSlide": original,

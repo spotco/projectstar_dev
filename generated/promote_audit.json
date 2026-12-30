@@ -1,38 +1,15 @@
 {
   "format": "projectstar-promote-audit-v1",
   "summary": {
-    "promoteCount": 6,
-    "residualSelfCount": 11,
+    "promoteCount": 4,
+    "residualSelfCount": 13,
     "resolveMethodCounts": {
       "binary_label": 204,
-      "confirmed_self_label_match": 11,
-      "noop_mirror_sibling_hyperlink": 4,
-      "self_continue_to_next": 2
+      "confirmed_self_label_match": 13,
+      "noop_mirror_sibling_hyperlink": 4
     }
   },
   "promotes": [
-    {
-      "slide": 83,
-      "hotspotId": "s083-a965106",
-      "shapeId": 98308,
-      "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
-      "resolveMethod": "self_continue_to_next",
-      "originalTargetSlide": 83,
-      "targetSlide": 84,
-      "binarySelfLink": true,
-      "resolveRationale": null
-    },
-    {
-      "slide": 83,
-      "hotspotId": "s083-a965658",
-      "shapeId": 98310,
-      "shapeText": "System Quisti Vela IV\r-=Click to Go to=-\r",
-      "resolveMethod": "self_continue_to_next",
-      "originalTargetSlide": 83,
-      "targetSlide": 84,
-      "binarySelfLink": true,
-      "resolveRationale": null
-    },
     {
       "slide": 314,
       "hotspotId": "s314-a2015998",
@@ -79,6 +56,28 @@
     }
   ],
   "residualSelfHyperlinks": [
+    {
+      "slide": 83,
+      "hotspotId": "s083-a965106",
+      "shapeId": 98308,
+      "shapeText": "System Zeta Pasm II\r-=Click to Go to=-\r",
+      "resolveMethod": "confirmed_self_label_match",
+      "originalTargetSlide": 83,
+      "targetSlide": 83,
+      "binarySelfLink": true,
+      "resolveRationale": "Binary self-hyperlink on a multi-exit hub (no shape text). Other hotspots navigate. Accepted residual \u2014 left non-clickable."
+    },
+    {
+      "slide": 83,
+      "hotspotId": "s083-a965658",
+      "shapeId": 98310,
+      "shapeText": "System Quisti Vela IV\r-=Click to Go to=-\r",
+      "resolveMethod": "confirmed_self_label_match",
+      "originalTargetSlide": 83,
+      "targetSlide": 83,
+      "binarySelfLink": true,
+      "resolveRationale": "Binary self-hyperlink on a multi-exit hub (no shape text). Other hotspots navigate. Accepted residual \u2014 left non-clickable."
+    },
     {
       "slide": 122,
       "hotspotId": "s122-a1119189",
